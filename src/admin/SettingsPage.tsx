@@ -36,10 +36,21 @@ export default function SettingsPage() {
     })
   }
 
-  function handleSave() {
-    updateBranding(form)
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2500)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+
+  async function handleSave() {
+    setSaving(true)
+    setSaveError('')
+    try {
+      await updateBranding(form)
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2500)
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : 'Could not save.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -47,8 +58,8 @@ export default function SettingsPage() {
       <div>
         <PageHead eyebrow="Your site" title="Settings" />
         <p className="-mt-4 max-w-2xl text-sm text-ink-soft">
-          Upload your logo and banner, and keep your business details up to date. Changes appear
-          on the public site right away.
+          Upload your logo and banner, and keep your business details up to date. Changes appear on the public
+          site right away.
         </p>
       </div>
 
@@ -62,9 +73,7 @@ export default function SettingsPage() {
                 {form.logoDataUrl ? (
                   <img src={form.logoDataUrl} alt="Logo preview" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="font-display text-xl text-ink">
-                    {form.businessName.charAt(0)}
-                  </span>
+                  <span className="font-display text-xl text-ink">{form.businessName.charAt(0)}</span>
                 )}
               </div>
               <div className="flex gap-2">
@@ -210,8 +219,15 @@ export default function SettingsPage() {
       </section>
 
       <div className="glass sticky bottom-4 flex items-center gap-4 rounded-full p-2 pl-2">
-        <Button onClick={handleSave} className="px-8">Save changes</Button>
+        <Button onClick={handleSave} disabled={saving} className="px-8">
+          {saving ? 'Saving…' : 'Save changes'}
+        </Button>
         {saved && <span className="text-sm text-emerald-800">Saved &mdash; live on your site.</span>}
+        {saveError && (
+          <span role="alert" className="text-sm text-rose-deep">
+            Couldn&rsquo;t save: {saveError}
+          </span>
+        )}
       </div>
     </div>
   )

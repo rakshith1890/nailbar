@@ -43,12 +43,18 @@ function Stepper({ step, onJump }: { step: number; onJump: (i: number) => void }
             >
               <span
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-medium transition-all duration-500 ${
-                  current ? 'btn-jelly scale-110' : done ? 'bg-ink text-porcelain' : 'bg-white/70 text-ink-soft'
+                  current
+                    ? 'btn-jelly scale-110'
+                    : done
+                      ? 'bg-ink text-porcelain'
+                      : 'bg-white/70 text-ink-soft'
                 }`}
               >
                 {done ? '✓' : i + 1}
               </span>
-              <span className={`hidden sm:inline ${current ? 'font-medium text-ink' : 'text-ink-soft'}`}>{label}</span>
+              <span className={`hidden sm:inline ${current ? 'font-medium text-ink' : 'text-ink-soft'}`}>
+                {label}
+              </span>
             </button>
             {i < steps.length - 1 && (
               <span className="relative h-px flex-1 overflow-hidden bg-ink/15">
@@ -159,14 +165,22 @@ function TimePicker({
   const slots = date ? slotsFor(parseIso(date)) : []
   const groups = [
     { label: 'Morning', items: slots.filter((s) => s.endsWith('AM')) },
-    { label: 'Afternoon', items: slots.filter((s) => s.endsWith('PM') && (parseInt(s) < 5 || parseInt(s) === 12)) },
-    { label: 'Evening', items: slots.filter((s) => s.endsWith('PM') && parseInt(s) >= 5 && parseInt(s) !== 12) },
+    {
+      label: 'Afternoon',
+      items: slots.filter((s) => s.endsWith('PM') && (parseInt(s) < 5 || parseInt(s) === 12)),
+    },
+    {
+      label: 'Evening',
+      items: slots.filter((s) => s.endsWith('PM') && parseInt(s) >= 5 && parseInt(s) !== 12),
+    },
   ].filter((g) => g.items.length)
 
   return (
     <div>
       <h2 className="font-display text-3xl font-light text-ink">When suits you?</h2>
-      <p className="mt-1 text-ink-soft">Pick a day and a time you&rsquo;d like. We&rsquo;ll confirm it with you.</p>
+      <p className="mt-1 text-ink-soft">
+        Pick a day and a time you&rsquo;d like. We&rsquo;ll confirm it with you.
+      </p>
 
       <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
         {days.map((d, i) => {
@@ -186,8 +200,12 @@ function TimePicker({
                 on ? 'btn-jelly -translate-y-0.5' : 'glass text-ink hover:-translate-y-0.5'
               }`}
             >
-              <span className={`text-[0.65rem] uppercase tracking-[0.18em] ${on ? 'text-ink/80' : 'text-ink-soft'}`}>
-                {i === 0 && iso === isoDate(new Date()) ? 'Today' : d.toLocaleDateString('en-US', { weekday: 'short' })}
+              <span
+                className={`text-[0.65rem] uppercase tracking-[0.18em] ${on ? 'text-ink/80' : 'text-ink-soft'}`}
+              >
+                {i === 0 && iso === isoDate(new Date())
+                  ? 'Today'
+                  : d.toLocaleDateString('en-US', { weekday: 'short' })}
               </span>
               <span className="font-display text-2xl leading-tight">{d.getDate()}</span>
               <span className={`text-[0.7rem] ${on ? 'text-ink/80' : 'text-ink-soft'}`}>
@@ -212,7 +230,9 @@ function TimePicker({
           </button>
           {groups.map((g) => (
             <div key={g.label}>
-              <p className="text-[0.7rem] font-medium uppercase tracking-[0.24em] text-rose-deep">{g.label}</p>
+              <p className="text-[0.7rem] font-medium uppercase tracking-[0.24em] text-rose-deep">
+                {g.label}
+              </p>
               <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
                 {g.items.map((s) => (
                   <button
@@ -405,7 +425,9 @@ function Summary({
       <dl className="mt-5 space-y-2 border-t border-ink/10 pt-4 text-sm">
         <div className="flex justify-between gap-3">
           <dt className="text-ink-soft">When</dt>
-          <dd className="text-right text-ink">{date ? `${dayLabel(date)}${time ? ` · ${time}` : ''}` : '—'}</dd>
+          <dd className="text-right text-ink">
+            {date ? `${dayLabel(date)}${time ? ` · ${time}` : ''}` : '—'}
+          </dd>
         </div>
         <div className="flex justify-between gap-3">
           <dt className="text-ink-soft">Guests</dt>
@@ -435,9 +457,17 @@ export default function BookAppointment() {
   const [date, setDate] = useState('')
   const [time, setTime] = useState('')
   const [guests, setGuests] = useState(1)
-  const [details, setDetails] = useState<Details>({ name: '', phone: '', email: '', notes: '', contactPref: 'call' })
+  const [details, setDetails] = useState<Details>({
+    name: '',
+    phone: '',
+    email: '',
+    notes: '',
+    contactPref: 'call',
+  })
   const [done, setDone] = useState(false)
   const [error, setError] = useState('')
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
   const top = useRef<HTMLDivElement>(null)
   const first = useRef(true)
 
@@ -463,31 +493,41 @@ export default function BookAppointment() {
     setStep((s) => s + 1)
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault()
+    if (sending) return
     const names = pickedServices.map((p) => p.name)
-    addAppointment({
-      serviceId: picked[0],
-      serviceName: names.join(', '),
-      services: names,
-      estimate: estimate(pickedServices),
-      date,
-      time,
-      guests,
-      contactPref: details.contactPref,
-      name: details.name.trim(),
-      phone: details.phone.trim(),
-      email: details.email.trim(),
-      notes: details.notes.trim() || undefined,
-    })
-    addLead({
-      name: details.name.trim(),
-      phone: details.phone.trim(),
-      email: details.email.trim(),
-      serviceInterest: names.join(', '),
-      source: 'booking-form',
-    })
-    setDone(true)
+    setSending(true)
+    setSendError('')
+    try {
+      await addAppointment({
+        serviceId: picked[0],
+        serviceName: names.join(', '),
+        services: names,
+        estimate: estimate(pickedServices),
+        date,
+        time,
+        guests,
+        contactPref: details.contactPref,
+        name: details.name.trim(),
+        phone: details.phone.trim(),
+        email: details.email.trim(),
+        notes: details.notes.trim() || undefined,
+      })
+      // the contact copy is a nice-to-have: the request itself is already saved
+      await addLead({
+        name: details.name.trim(),
+        phone: details.phone.trim(),
+        email: details.email.trim(),
+        serviceInterest: names.join(', '),
+        source: 'booking-form',
+      }).catch(() => undefined)
+      setDone(true)
+    } catch {
+      setSendError(`We couldn't send that just now. Please try again, or call us at ${branding.phone}.`)
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -497,7 +537,9 @@ export default function BookAppointment() {
         <div className="blob -left-20 top-0 h-80 w-80 bg-ballet" />
         <div className="blob right-[-6rem] top-10 h-96 w-96 bg-lilac" style={{ animationDelay: '-6s' }} />
         <Container className="relative">
-          <p className="word-rise text-[0.7rem] font-medium uppercase tracking-[0.3em] text-rose-deep">Request a time</p>
+          <p className="word-rise text-[0.7rem] font-medium uppercase tracking-[0.3em] text-rose-deep">
+            Request a time
+          </p>
           <AnimatedHeadline
             text="Save me a"
             accents={['chair', 'pedi', 'moment', 'margarita']}
@@ -505,7 +547,10 @@ export default function BookAppointment() {
           />
           <p className="word-rise mx-auto mt-5 max-w-lg text-ink-soft" style={{ ['--i' as string]: 4 }}>
             Send us a request and we&rsquo;ll call or text to confirm. In a hurry?{' '}
-            <a href={telHref(branding.phone)} className="font-medium text-rose-deep underline-offset-4 hover:underline">
+            <a
+              href={telHref(branding.phone)}
+              className="font-medium text-rose-deep underline-offset-4 hover:underline"
+            >
               Call {branding.phone}
             </a>
             .
@@ -517,7 +562,10 @@ export default function BookAppointment() {
         <Container>
           <div ref={top} />
           {done ? (
-            <div className="glass mx-auto flex max-w-xl flex-col items-center gap-4 rounded-[2rem] px-6 py-12 text-center" role="status">
+            <div
+              className="glass mx-auto flex max-w-xl flex-col items-center gap-4 rounded-[2rem] px-6 py-12 text-center"
+              role="status"
+            >
               <span className="sparkle flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-br from-ballet to-lilac text-rose-deep">
                 <Icon name="sparkle" className="h-7 w-7" />
               </span>
@@ -559,21 +607,44 @@ export default function BookAppointment() {
                         setGuests={setGuests}
                       />
                     )}
-                    {step === 2 && <DetailsForm details={details} set={(patch) => setDetails((d) => ({ ...d, ...patch }))} />}
+                    {step === 2 && (
+                      <DetailsForm
+                        details={details}
+                        set={(patch) => setDetails((d) => ({ ...d, ...patch }))}
+                      />
+                    )}
                   </div>
 
+                  {sendError && step === 2 && (
+                    <p
+                      role="alert"
+                      className="mt-6 rounded-[1.25rem] bg-blush px-4 py-3 text-center text-sm text-rose-deep"
+                    >
+                      {sendError}
+                    </p>
+                  )}
+
                   {error && !canNext && (
-                    <p role="alert" className="mt-6 rounded-full bg-blush px-4 py-2 text-center text-sm text-rose-deep">
+                    <p
+                      role="alert"
+                      className="mt-6 rounded-full bg-blush px-4 py-2 text-center text-sm text-rose-deep"
+                    >
                       {error}
                     </p>
                   )}
 
                   <div className="mt-8 hidden items-center justify-between gap-3 md:flex">
-                    <Button type="button" variant="ghost" onClick={() => setStep((s) => s - 1)} disabled={step === 0}>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setStep((s) => s - 1)}
+                      disabled={step === 0}
+                    >
                       Back
                     </Button>
                     <Button type="submit" className="px-8">
-                      {step === 2 ? 'Send request' : 'Continue'} <Icon name="arrow" className="h-4 w-4" />
+                      {step === 2 ? (sending ? 'Sending…' : 'Send request') : 'Continue'}{' '}
+                      <Icon name="arrow" className="h-4 w-4" />
                     </Button>
                   </div>
                 </div>
@@ -597,14 +668,17 @@ export default function BookAppointment() {
                     {picked.length ? (
                       <>
                         <strong className="font-medium">{picked.length}</strong> picked
-                        {estimate(pickedServices) && <span className="text-ink-soft"> · from {estimate(pickedServices)}</span>}
+                        {estimate(pickedServices) && (
+                          <span className="text-ink-soft"> · from {estimate(pickedServices)}</span>
+                        )}
                       </>
                     ) : (
                       <span className="text-ink-soft">Pick a service</span>
                     )}
                   </span>
                   <Button type="submit" className="shrink-0 px-5">
-                    {step === 2 ? 'Send' : 'Next'} <Icon name="arrow" className="h-4 w-4" />
+                    {step === 2 ? (sending ? 'Sending…' : 'Send') : 'Next'}{' '}
+                    <Icon name="arrow" className="h-4 w-4" />
                   </Button>
                 </div>
               </form>
@@ -612,7 +686,10 @@ export default function BookAppointment() {
               <aside className="lg:sticky lg:top-28">
                 <Summary picked={pickedServices} date={date} time={time} guests={guests} remove={toggle} />
                 <p className="mt-4 text-center text-sm text-ink-soft">
-                  Questions first? <Link to="/contact" className="text-rose-deep underline-offset-4 hover:underline">Contact us</Link>
+                  Questions first?{' '}
+                  <Link to="/contact" className="text-rose-deep underline-offset-4 hover:underline">
+                    Contact us
+                  </Link>
                 </p>
               </aside>
             </div>

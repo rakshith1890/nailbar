@@ -1,43 +1,69 @@
-// Admin-side views over the stored requests and leads. Everything is read from the store, so swapping
-// the store for a real backend later only changes src/lib/store.ts.
+// Admin-side views over the stored requests and leads. Everything goes through src/lib/store.ts, which
+// talks to Supabase when it is configured.
 import { useCallback, useEffect, useState } from 'react'
 import { digits, isoDate } from '../lib/booking'
 import { getAppointments, getLeads, updateAppointment } from '../lib/store'
+import { supabase } from '../lib/supabase'
 import type { Appointment, AppointmentStatus, Lead } from '../lib/types'
 
 export function useAdminData() {
-  const [appointments, setAppointments] = useState<Appointment[]>(() => getAppointments())
-  const [leads, setLeads] = useState<Lead[]>(() => getLeads())
+  const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [leads, setLeads] = useState<Lead[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
 
-  const reload = useCallback(() => {
-    setAppointments(getAppointments())
-    setLeads(getLeads())
+  const reload = useCallback(async () => {
+    try {
+      const [a, l] = await Promise.all([getAppointments(), getLeads()])
+      setAppointments(a)
+      setLeads(l)
+      setError('')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load data.')
+    } finally {
+      setLoading(false)
+    }
   }, [])
 
-  // a request sent from the public site in another tab shows up without a refresh
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- initial load from the store
+    reload()
     const onStorage = (e: StorageEvent) => {
       if (!e.key || e.key.startsWith('nailbar.')) reload()
     }
     window.addEventListener('storage', onStorage)
     window.addEventListener('nailbar:change', reload)
     window.addEventListener('focus', reload)
+
+    // live: new requests and messages appear on the dashboard as they arrive
+    const channel = supabase
+      ?.channel(`admin-${Math.random().toString(36).slice(2)}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'appointments' }, () => reload())
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'leads' }, () => reload())
+      .subscribe()
+
     return () => {
       window.removeEventListener('storage', onStorage)
       window.removeEventListener('nailbar:change', reload)
       window.removeEventListener('focus', reload)
+      if (channel) supabase?.removeChannel(channel)
     }
   }, [reload])
 
   const update = useCallback(
-    (id: string, patch: Partial<Pick<Appointment, 'status' | 'staffNote'>>) => {
-      updateAppointment(id, patch)
-      reload()
+    async (id: string, patch: Partial<Pick<Appointment, 'status' | 'staffNote'>>) => {
+      setAppointments((list) => list.map((a) => (a.id === id ? { ...a, ...patch } : a))) // feel instant
+      try {
+        await updateAppointment(id, patch)
+      } catch (e) {
+        setError(e instanceof Error ? e.message : 'Could not save that change.')
+        reload()
+      }
     },
     [reload],
   )
 
-  return { appointments, leads, update, reload }
+  return { appointments, leads, update, reload, loading, error }
 }
 
 export const statusMeta: Record<AppointmentStatus, { label: string; dot: string; chip: string }> = {
@@ -107,7 +133,18 @@ export function buildCustomers(appointments: Appointment[], leads: Lead[]): Cust
     const key = keyOf(p)
     let c = map.get(key)
     if (!c) {
-      c = { key, name: p.name, phone: p.phone, email: p.email, firstSeen: at, lastSeen: at, requests: [], messages: [], visits: 0, services: [] }
+      c = {
+        key,
+        name: p.name,
+        phone: p.phone,
+        email: p.email,
+        firstSeen: at,
+        lastSeen: at,
+        requests: [],
+        messages: [],
+        visits: 0,
+        services: [],
+      }
       map.set(key, c)
     }
     if (at >= c.lastSeen) {

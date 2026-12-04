@@ -1,14 +1,3 @@
-export type ServiceCategory = 'Manicure' | 'Pedicure' | 'Enhancements' | 'Add-ons'
-
-export interface Service {
-  id: string
-  category: ServiceCategory
-  name: string
-  description: string
-  price: number
-  durationMinutes: number
-}
-
 export type AppointmentStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed'
 
 export interface Appointment {
@@ -21,6 +10,14 @@ export interface Appointment {
   phone: string
   email: string
   notes?: string
+  /** Every service picked in the request (serviceName is these joined). */
+  services?: string[]
+  /** Starting-price estimate shown to the guest, e.g. "$82+". */
+  estimate?: string
+  guests?: number
+  contactPref?: 'call' | 'text'
+  /** Free-form staff note, never shown to the guest. */
+  staffNote?: string
   status: AppointmentStatus
   createdAt: string
 }
@@ -31,6 +28,7 @@ export interface Lead {
   phone: string
   email: string
   serviceInterest?: string
+  message?: string
   source: 'booking-form' | 'contact-form'
   createdAt: string
 }

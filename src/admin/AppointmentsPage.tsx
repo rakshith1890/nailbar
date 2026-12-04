@@ -1,128 +1,159 @@
 import { useMemo, useState } from 'react'
-import type { Appointment, AppointmentStatus } from '../lib/types'
-import { getAppointments, updateAppointmentStatus } from '../lib/store'
+import { useSearchParams } from 'react-router-dom'
+import type { Appointment } from '../lib/types'
+import Icon from '../components/ui/Icon'
+import { byWhen, downloadCsv, relDay, searchInput, statusMeta, todayIso, useAdminData } from './data'
+import { Empty, PageHead, RequestCard } from './ui'
 
-const statusStyles: Record<AppointmentStatus, string> = {
-  pending: 'bg-amber-100 text-amber-800',
-  confirmed: 'bg-emerald-100 text-emerald-800',
-  cancelled: 'bg-red-100 text-red-700',
-  completed: 'bg-charcoal/10 text-charcoal-soft',
+const views = [
+  { id: 'new', label: 'New' },
+  { id: 'today', label: 'Today' },
+  { id: 'upcoming', label: 'Upcoming' },
+  { id: 'past', label: 'Past' },
+  { id: 'cancelled', label: 'Cancelled' },
+  { id: 'all', label: 'All' },
+] as const
+type View = (typeof views)[number]['id']
+
+function inView(a: Appointment, v: View, today: string) {
+  switch (v) {
+    case 'new':
+      return a.status === 'pending'
+    case 'today':
+      return a.date === today && a.status !== 'cancelled'
+    case 'upcoming':
+      return a.date >= today && (a.status === 'pending' || a.status === 'confirmed')
+    case 'past':
+      return a.status === 'completed' || (a.date < today && a.status !== 'cancelled')
+    case 'cancelled':
+      return a.status === 'cancelled'
+    default:
+      return true
+  }
 }
 
 export default function AppointmentsPage() {
-  const [appointments, setAppointments] = useState<Appointment[]>(() => getAppointments())
-  const [statusFilter, setStatusFilter] = useState<AppointmentStatus | 'all'>('all')
-  const [dateFilter, setDateFilter] = useState('')
+  const { appointments, update } = useAdminData()
+  const [params, setParams] = useSearchParams()
+  const view = (views.some((v) => v.id === params.get('view')) ? params.get('view') : 'new') as View
+  const [q, setQ] = useState('')
+  const today = todayIso()
 
-  const filtered = useMemo(
-    () =>
-      appointments.filter((a) => {
-        if (statusFilter !== 'all' && a.status !== statusFilter) return false
-        if (dateFilter && a.date !== dateFilter) return false
-        return true
-      }),
-    [appointments, statusFilter, dateFilter],
-  )
+  const shown = useMemo(() => {
+    const term = q.trim().toLowerCase()
+    const list = appointments.filter(
+      (a) =>
+        inView(a, view, today) &&
+        (!term ||
+          [a.name, a.phone, a.email, a.serviceName, a.notes ?? '', a.staffNote ?? ''].some((f) => f.toLowerCase().includes(term))),
+    )
+    list.sort(byWhen)
+    if (view === 'past' || view === 'cancelled' || view === 'all') list.reverse()
+    return list
+  }, [appointments, view, q, today])
 
-  function setStatus(id: string, status: AppointmentStatus) {
-    updateAppointmentStatus(id, status)
-    setAppointments(getAppointments())
+  const groups = useMemo(() => {
+    const g: { date: string; items: Appointment[] }[] = []
+    for (const a of shown) {
+      const last = g[g.length - 1]
+      if (last && last.date === a.date) last.items.push(a)
+      else g.push({ date: a.date, items: [a] })
+    }
+    return g
+  }, [shown])
+
+  function exportCsv() {
+    downloadCsv(`bliss-requests-${view}.csv`, [
+      ['Date', 'Time', 'Name', 'Phone', 'Email', 'Services', 'Estimate', 'Guests', 'Status', 'Guest note', 'Staff note', 'Requested'],
+      ...shown.map((a) => [
+        a.date,
+        a.time,
+        a.name,
+        a.phone,
+        a.email,
+        (a.services ?? [a.serviceName]).join('; '),
+        a.estimate ?? '',
+        String(a.guests ?? 1),
+        statusMeta[a.status].label,
+        a.notes ?? '',
+        a.staffNote ?? '',
+        new Date(a.createdAt).toLocaleString(),
+      ]),
+    ])
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-display text-2xl text-charcoal">Appointments</h1>
-          <p className="text-sm text-charcoal-soft">
-            {appointments.length} total &middot; {filtered.length} shown
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-3">
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as AppointmentStatus | 'all')}
-            className="rounded-lg border border-charcoal/20 bg-ivory px-3 py-2 text-sm text-charcoal"
+    <>
+      <PageHead eyebrow="Bookings" title="Requests">
+        <div className="flex flex-wrap gap-2">
+          <label className="relative block">
+            <span className="sr-only">Search requests</span>
+            <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
+            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, phone, service…" className={searchInput} />
+          </label>
+          <button
+            type="button"
+            onClick={exportCsv}
+            disabled={shown.length === 0}
+            className="glass inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-sm text-ink hover:bg-white/90 disabled:opacity-40"
           >
-            <option value="all">All statuses</option>
-            <option value="pending">Pending</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-          </select>
-          <input
-            type="date"
-            value={dateFilter}
-            onChange={(e) => setDateFilter(e.target.value)}
-            className="rounded-lg border border-charcoal/20 bg-ivory px-3 py-2 text-sm text-charcoal"
-          />
-          {dateFilter && (
-            <button
-              type="button"
-              onClick={() => setDateFilter('')}
-              className="text-sm text-charcoal-soft hover:text-charcoal"
-            >
-              Clear date
-            </button>
-          )}
+            <Icon name="download" className="h-4 w-4" /> CSV
+          </button>
         </div>
+      </PageHead>
+
+      <div role="tablist" aria-label="Filter requests" className="glass mb-6 flex gap-1 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {views.map((v) => {
+          const count = appointments.filter((a) => inView(a, v.id, today)).length
+          const on = v.id === view
+          return (
+            <button
+              key={v.id}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              onClick={() => setParams(v.id === 'new' ? {} : { view: v.id }, { replace: true })}
+              className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm transition-colors ${
+                on ? 'btn-jelly font-medium' : 'text-ink-soft hover:bg-white/70 hover:text-ink'
+              }`}
+            >
+              {v.label}
+              <span className={`text-[0.7rem] ${on ? 'text-ink/70' : 'text-ink-soft/70'}`}>{count}</span>
+            </button>
+          )
+        })}
       </div>
 
-      <div className="overflow-x-auto rounded-xl border border-charcoal/10 bg-ivory">
-        <table className="min-w-full divide-y divide-charcoal/10 text-sm">
-          <thead>
-            <tr className="text-left text-xs font-semibold uppercase tracking-wide text-charcoal-soft">
-              <th className="px-4 py-3">Client</th>
-              <th className="px-4 py-3">Service</th>
-              <th className="px-4 py-3">Date & time</th>
-              <th className="px-4 py-3">Contact</th>
-              <th className="px-4 py-3">Status</th>
-              <th className="px-4 py-3">Actions</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-charcoal/10">
-            {filtered.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-4 py-10 text-center text-charcoal-soft">
-                  No appointments match these filters yet.
-                </td>
-              </tr>
-            )}
-            {filtered.map((a) => (
-              <tr key={a.id}>
-                <td className="px-4 py-3 font-medium text-charcoal">{a.name}</td>
-                <td className="px-4 py-3 text-charcoal-soft">{a.serviceName}</td>
-                <td className="px-4 py-3 text-charcoal-soft">
-                  {a.date} &middot; {a.time}
-                </td>
-                <td className="px-4 py-3 text-charcoal-soft">
-                  <div>{a.phone}</div>
-                  <div>{a.email}</div>
-                </td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${statusStyles[a.status]}`}
-                  >
-                    {a.status}
-                  </span>
-                </td>
-                <td className="px-4 py-3">
-                  <select
-                    value={a.status}
-                    onChange={(e) => setStatus(a.id, e.target.value as AppointmentStatus)}
-                    className="rounded-lg border border-charcoal/20 bg-ivory px-2 py-1 text-xs text-charcoal"
-                  >
-                    <option value="pending">Pending</option>
-                    <option value="confirmed">Confirmed</option>
-                    <option value="completed">Completed</option>
-                    <option value="cancelled">Cancelled</option>
-                  </select>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+      {groups.length === 0 ? (
+        <Empty icon="calendar">
+          {q ? 'No requests match that search.' : view === 'new' ? 'No new requests. Nice work!' : 'Nothing here yet.'}
+        </Empty>
+      ) : (
+        <div className="space-y-8">
+          {groups.map((g) => (
+            <section key={g.date}>
+              <h2 className="mb-3 flex items-center gap-3 font-display text-lg text-ink">
+                {relDay(g.date)}
+                <span className="h-px flex-1 bg-ink/10" />
+                <span className="text-xs font-normal text-ink-soft">
+                  {g.items.length} request{g.items.length === 1 ? '' : 's'}
+                </span>
+              </h2>
+              <div className="space-y-3">
+                {g.items.map((a) => (
+                  <RequestCard
+                    key={a.id}
+                    a={a}
+                    showDate={false}
+                    onStatus={(s) => update(a.id, { status: s })}
+                    onNote={(n) => update(a.id, { staffNote: n || undefined })}
+                  />
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+    </>
   )
 }

@@ -3,7 +3,7 @@ import type { Appointment, Branding, Lead } from './types'
 const KEYS = {
   appointments: 'nailbar.appointments',
   leads: 'nailbar.leads',
-  branding: 'nailbar.branding',
+  branding: 'nailbar.branding.v2',
   auth: 'nailbar.admin.auth',
 } as const
 
@@ -19,6 +19,7 @@ function read<T>(key: string, fallback: T): T {
 function write<T>(key: string, value: T) {
   try {
     localStorage.setItem(key, JSON.stringify(value))
+    window.dispatchEvent(new CustomEvent('nailbar:change', { detail: key }))
   } catch {
     // storage full or unavailable — fail silently, data stays in-memory for this session
   }
@@ -29,19 +30,19 @@ function uid() {
 }
 
 export const defaultBranding: Branding = {
-  businessName: 'Nailbar',
-  tagline: 'A modern nail bar for your everyday glow-up.',
+  businessName: 'Bliss Nail Bar',
+  tagline: 'For your blissful experience.',
   logoDataUrl: null,
   bannerDataUrl: null,
-  address: '123 Main Street, Your City, ST 00000',
-  phone: '(555) 123-4567',
-  email: 'hello@nailbar.com',
+  address: '380 E US-175 Suite 100, Kaufman, TX 75142',
+  phone: '(972) 962-1141',
+  email: 'blissnailbarkaufman@gmail.com',
   hours: [
-    { day: 'Mon – Fri', hours: '10:00 AM – 7:00 PM' },
-    { day: 'Saturday', hours: '9:00 AM – 6:00 PM' },
-    { day: 'Sunday', hours: '11:00 AM – 5:00 PM' },
+    { day: 'Mon – Fri', hours: '10 AM – 7 PM' },
+    { day: 'Saturday', hours: '9 AM – 6 PM' },
+    { day: 'Sunday', hours: '11 AM – 5 PM' },
   ],
-  instagram: '@nailbar',
+  instagram: '',
 }
 
 export function getBranding(): Branding {
@@ -69,7 +70,11 @@ export function addAppointment(data: Omit<Appointment, 'id' | 'createdAt' | 'sta
 }
 
 export function updateAppointmentStatus(id: string, status: Appointment['status']) {
-  const all = getAppointments().map((a) => (a.id === id ? { ...a, status } : a))
+  updateAppointment(id, { status })
+}
+
+export function updateAppointment(id: string, patch: Partial<Omit<Appointment, 'id' | 'createdAt'>>) {
+  const all = getAppointments().map((a) => (a.id === id ? { ...a, ...patch } : a))
   write(KEYS.appointments, all)
 }
 

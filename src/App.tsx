@@ -10,7 +10,8 @@ import AdminLogin from './admin/AdminLogin'
 import AdminLayout from './admin/AdminLayout'
 import RequireAuth from './admin/RequireAuth'
 import AppointmentsPage from './admin/AppointmentsPage'
-import LeadsPage from './admin/LeadsPage'
+import CustomersPage from './admin/CustomersPage'
+import OverviewPage from './admin/OverviewPage'
 import SettingsPage from './admin/SettingsPage'
 import { Navigate } from 'react-router-dom'
 
@@ -29,9 +30,11 @@ export default function App() {
       <Route path="admin/login" element={<AdminLogin />} />
       <Route path="admin" element={<RequireAuth />}>
         <Route element={<AdminLayout />}>
-          <Route index element={<Navigate to="appointments" replace />} />
-          <Route path="appointments" element={<AppointmentsPage />} />
-          <Route path="leads" element={<LeadsPage />} />
+          <Route index element={<OverviewPage />} />
+          <Route path="requests" element={<AppointmentsPage />} />
+          <Route path="customers" element={<CustomersPage />} />
+          <Route path="appointments" element={<Navigate to="/admin/requests" replace />} />
+          <Route path="leads" element={<Navigate to="/admin/customers" replace />} />
           <Route path="settings" element={<SettingsPage />} />
         </Route>
       </Route>

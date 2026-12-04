@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent } from 'react'
 import { useBranding } from '../context/BrandingContext'
 import type { Branding } from '../lib/types'
 import { Button } from '../components/ui/Button'
+import { PageHead } from './ui'
 
 function readFileAsDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
@@ -44,24 +45,24 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-display text-2xl text-charcoal">Settings</h1>
-        <p className="text-sm text-charcoal-soft">
+        <PageHead eyebrow="Your site" title="Settings" />
+        <p className="-mt-4 max-w-2xl text-sm text-ink-soft">
           Upload your logo and banner, and keep your business details up to date. Changes appear
           on the public site right away.
         </p>
       </div>
 
-      <section className="rounded-xl border border-charcoal/10 bg-ivory p-6">
-        <h2 className="font-display text-lg text-charcoal">Branding</h2>
+      <section className="glass rounded-[1.75rem] p-6">
+        <h2 className="font-display text-xl text-ink">Branding</h2>
         <div className="mt-4 grid gap-6 sm:grid-cols-2">
           <div>
-            <p className="text-sm font-medium text-charcoal">Logo</p>
+            <p className="text-sm font-medium text-ink">Logo</p>
             <div className="mt-2 flex items-center gap-4">
               <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full bg-blush/40">
                 {form.logoDataUrl ? (
                   <img src={form.logoDataUrl} alt="Logo preview" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="font-display text-xl text-charcoal">
+                  <span className="font-display text-xl text-ink">
                     {form.businessName.charAt(0)}
                   </span>
                 )}
@@ -70,7 +71,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => logoInputRef.current?.click()}
-                  className="rounded-lg border border-charcoal/20 px-3 py-2 text-sm font-medium text-charcoal hover:bg-charcoal/5"
+                  className="min-h-10 rounded-full bg-white px-4 text-sm font-medium text-ink hover:bg-blush/60"
                 >
                   Upload logo
                 </button>
@@ -78,7 +79,7 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, logoDataUrl: null }))}
-                    className="text-sm text-charcoal-soft hover:text-charcoal"
+                    className="text-sm text-ink-soft hover:text-ink"
                   >
                     Remove
                   </button>
@@ -95,20 +96,20 @@ export default function SettingsPage() {
           </div>
 
           <div>
-            <p className="text-sm font-medium text-charcoal">Banner / hero image</p>
+            <p className="text-sm font-medium text-ink">Banner / hero image</p>
             <div className="mt-2 flex items-center gap-4">
               <div className="flex h-16 w-28 items-center justify-center overflow-hidden rounded-lg bg-blush/40">
                 {form.bannerDataUrl ? (
                   <img src={form.bannerDataUrl} alt="Banner preview" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="text-xs text-charcoal-soft">No banner</span>
+                  <span className="text-xs text-ink-soft">No banner</span>
                 )}
               </div>
               <div className="flex gap-2">
                 <button
                   type="button"
                   onClick={() => bannerInputRef.current?.click()}
-                  className="rounded-lg border border-charcoal/20 px-3 py-2 text-sm font-medium text-charcoal hover:bg-charcoal/5"
+                  className="min-h-10 rounded-full bg-white px-4 text-sm font-medium text-ink hover:bg-blush/60"
                 >
                   Upload banner
                 </button>
@@ -116,7 +117,7 @@ export default function SettingsPage() {
                   <button
                     type="button"
                     onClick={() => setForm((f) => ({ ...f, bannerDataUrl: null }))}
-                    className="text-sm text-charcoal-soft hover:text-charcoal"
+                    className="text-sm text-ink-soft hover:text-ink"
                   >
                     Remove
                   </button>
@@ -134,83 +135,83 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      <section className="rounded-xl border border-charcoal/10 bg-ivory p-6">
-        <h2 className="font-display text-lg text-charcoal">Business details</h2>
+      <section className="glass rounded-[1.75rem] p-6">
+        <h2 className="font-display text-xl text-ink">Business details</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <label className="flex flex-col gap-1 text-sm font-medium text-charcoal">
+          <label className="flex flex-col gap-1 text-sm font-medium text-ink">
             Business name
             <input
               value={form.businessName}
               onChange={(e) => setForm({ ...form, businessName: e.target.value })}
-              className="rounded-lg border border-charcoal/20 bg-ivory px-4 py-2.5 text-charcoal outline-none focus:border-rose"
+              className="min-h-12 rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-base text-ink outline-none focus:border-rose-glaze focus:ring-4 focus:ring-ballet/50"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium text-charcoal">
+          <label className="flex flex-col gap-1 text-sm font-medium text-ink">
             Instagram handle
             <input
               value={form.instagram}
               onChange={(e) => setForm({ ...form, instagram: e.target.value })}
-              className="rounded-lg border border-charcoal/20 bg-ivory px-4 py-2.5 text-charcoal outline-none focus:border-rose"
+              className="min-h-12 rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-base text-ink outline-none focus:border-rose-glaze focus:ring-4 focus:ring-ballet/50"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium text-charcoal sm:col-span-2">
+          <label className="flex flex-col gap-1 text-sm font-medium text-ink sm:col-span-2">
             Tagline
             <input
               value={form.tagline}
               onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-              className="rounded-lg border border-charcoal/20 bg-ivory px-4 py-2.5 text-charcoal outline-none focus:border-rose"
+              className="min-h-12 rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-base text-ink outline-none focus:border-rose-glaze focus:ring-4 focus:ring-ballet/50"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium text-charcoal sm:col-span-2">
+          <label className="flex flex-col gap-1 text-sm font-medium text-ink sm:col-span-2">
             Address
             <input
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              className="rounded-lg border border-charcoal/20 bg-ivory px-4 py-2.5 text-charcoal outline-none focus:border-rose"
+              className="min-h-12 rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-base text-ink outline-none focus:border-rose-glaze focus:ring-4 focus:ring-ballet/50"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium text-charcoal">
+          <label className="flex flex-col gap-1 text-sm font-medium text-ink">
             Phone
             <input
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="rounded-lg border border-charcoal/20 bg-ivory px-4 py-2.5 text-charcoal outline-none focus:border-rose"
+              className="min-h-12 rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-base text-ink outline-none focus:border-rose-glaze focus:ring-4 focus:ring-ballet/50"
             />
           </label>
-          <label className="flex flex-col gap-1 text-sm font-medium text-charcoal">
+          <label className="flex flex-col gap-1 text-sm font-medium text-ink">
             Email
             <input
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="rounded-lg border border-charcoal/20 bg-ivory px-4 py-2.5 text-charcoal outline-none focus:border-rose"
+              className="min-h-12 rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-base text-ink outline-none focus:border-rose-glaze focus:ring-4 focus:ring-ballet/50"
             />
           </label>
         </div>
       </section>
 
-      <section className="rounded-xl border border-charcoal/10 bg-ivory p-6">
-        <h2 className="font-display text-lg text-charcoal">Hours</h2>
+      <section className="glass rounded-[1.75rem] p-6">
+        <h2 className="font-display text-xl text-ink">Hours</h2>
         <div className="mt-4 flex flex-col gap-3">
           {form.hours.map((h, i) => (
             <div key={i} className="flex gap-3">
               <input
                 value={h.day}
                 onChange={(e) => updateHour(i, 'day', e.target.value)}
-                className="w-40 rounded-lg border border-charcoal/20 bg-ivory px-3 py-2 text-sm text-charcoal outline-none focus:border-rose"
+                className="w-36 sm:w-44 min-h-12 rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-sm text-ink outline-none focus:border-rose-glaze focus:ring-4 focus:ring-ballet/50"
               />
               <input
                 value={h.hours}
                 onChange={(e) => updateHour(i, 'hours', e.target.value)}
-                className="flex-1 rounded-lg border border-charcoal/20 bg-ivory px-3 py-2 text-sm text-charcoal outline-none focus:border-rose"
+                className="min-w-0 flex-1 min-h-12 rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-sm text-ink outline-none focus:border-rose-glaze focus:ring-4 focus:ring-ballet/50"
               />
             </div>
           ))}
         </div>
       </section>
 
-      <div className="flex items-center gap-4">
-        <Button onClick={handleSave}>Save changes</Button>
-        {saved && <span className="text-sm text-emerald-700">Saved &mdash; live on your site.</span>}
+      <div className="glass sticky bottom-4 flex items-center gap-4 rounded-full p-2 pl-2">
+        <Button onClick={handleSave} className="px-8">Save changes</Button>
+        {saved && <span className="text-sm text-emerald-800">Saved &mdash; live on your site.</span>}
       </div>
     </div>
   )

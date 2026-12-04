@@ -1,61 +1,85 @@
-import { services } from '../data/services'
-import type { ServiceCategory } from '../lib/types'
+import { useBranding } from '../context/BrandingContext'
+import { telHref } from '../data/business'
+import { menu } from '../data/menu'
+import { useParallax } from '../lib/motion'
+import AnimatedHeadline from '../components/motion/AnimatedHeadline'
+import MenuTabs from '../components/services/MenuTabs'
+import MenuSection from '../components/services/MenuSection'
+import SipAndPolish from '../components/home/SipAndPolish'
+import CtaBanner from '../components/home/CtaBanner'
 import Container from '../components/ui/Container'
-import SectionHeading from '../components/ui/SectionHeading'
-import { ButtonLink } from '../components/ui/Button'
-
-const categories: ServiceCategory[] = ['Manicure', 'Pedicure', 'Enhancements', 'Add-ons']
+import { ButtonA } from '../components/ui/Button'
+import Icon from '../components/ui/Icon'
+import Photo from '../components/ui/Photo'
 
 export default function Services() {
+  const { branding } = useBranding()
+  const left = useParallax<HTMLDivElement>(0.1)
+  const right = useParallax<HTMLDivElement>(-0.08)
+
   return (
-    <Container className="py-16">
-      <SectionHeading
-        eyebrow="Menu"
-        title="Services & Pricing"
-        description="Every service includes shaping, cuticle care, and a hand or foot massage unless noted otherwise. Prices may vary slightly based on nail length and condition."
-      />
+    <>
+      <section className="relative -mt-16 overflow-hidden pb-14 pt-28 text-center md:-mt-20 md:pb-20 md:pt-40">
+        <div className="absolute inset-0 bg-gradient-to-b from-blush/80 via-porcelain to-porcelain" />
+        <div className="blob -left-20 top-10 h-80 w-80 bg-ballet" />
+        <div className="blob right-[-6rem] top-0 h-96 w-96 bg-lilac" style={{ animationDelay: '-6s' }} />
 
-      <div className="mt-12 flex flex-col gap-14">
-        {categories.map((category) => (
-          <div key={category}>
-            <h3 className="font-display text-2xl text-charcoal">{category}</h3>
-            <div className="mt-6 divide-y divide-charcoal/10 border-t border-charcoal/10">
-              {services
-                .filter((s) => s.category === category)
-                .map((service) => (
-                  <div
-                    key={service.id}
-                    className="flex flex-col gap-1 py-5 sm:flex-row sm:items-start sm:justify-between sm:gap-6"
-                  >
-                    <div>
-                      <h4 className="font-medium text-charcoal">{service.name}</h4>
-                      <p className="mt-1 max-w-lg text-sm text-charcoal-soft">
-                        {service.description}
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-baseline gap-3 sm:flex-col sm:items-end">
-                      <span className="font-display text-lg text-charcoal">
-                        ${service.price}
-                      </span>
-                      <span className="text-xs text-charcoal-soft">
-                        {service.durationMinutes} min
-                      </span>
-                    </div>
-                  </div>
-                ))}
+        {/* tilted polaroids either side of the title (desktop) */}
+        <div ref={left} className="absolute left-[4%] top-36 hidden w-44 -rotate-[7deg] lg:block xl:left-[8%] xl:w-52">
+          <div className="group sheen rounded-[1.1rem] bg-white p-2 pb-8 shadow-[0_30px_60px_-30px_rgba(59,47,63,0.45)]">
+            <div className="aspect-square overflow-hidden rounded-[0.8rem]">
+              <Photo name="toes" label={false} />
             </div>
+            <p className="absolute inset-x-0 bottom-1.5 font-script text-xl text-ink/80">fresh pedi</p>
           </div>
-        ))}
-      </div>
+        </div>
+        <div ref={right} className="absolute right-[4%] top-48 hidden w-44 rotate-[6deg] lg:block xl:right-[8%] xl:w-52">
+          <div className="group sheen rounded-[1.1rem] bg-white p-2 pb-8 shadow-[0_30px_60px_-30px_rgba(59,47,63,0.45)]">
+            <div className="aspect-square overflow-hidden rounded-[0.8rem]">
+              <Photo name="chrome" label={false} />
+            </div>
+            <p className="absolute inset-x-0 bottom-1.5 font-script text-xl text-ink/80">chrome, please</p>
+          </div>
+        </div>
 
-      <div className="mt-14 flex flex-col items-center gap-4 rounded-2xl bg-blush/30 p-10 text-center">
-        <h3 className="font-display text-2xl text-charcoal">Not sure what to pick?</h3>
-        <p className="max-w-md text-sm text-charcoal-soft">
-          Book an appointment and let us know what you're after &mdash; we'll help you choose the
-          right service when you arrive.
+        <Container className="relative">
+          <p className="word-rise text-[0.7rem] font-medium uppercase tracking-[0.3em] text-rose-deep">
+            Services &amp; prices
+          </p>
+          <AnimatedHeadline
+            text="The Bliss menu, made for"
+            accents={['you', 'pretty toes', 'glossy tips', 'me-time']}
+            className="mx-auto mt-5 max-w-3xl font-display text-[2.9rem] font-light leading-[1] tracking-tight text-ink sm:text-7xl"
+          />
+          <p className="word-rise mx-auto mt-6 max-w-lg text-lg leading-relaxed text-ink-soft" style={{ ['--i' as string]: 7 }}>
+            Pedicures, manicures, enhancements, dip, waxing, lashes and a kids menu. Not sure what to
+            book? Call us and we&rsquo;ll help you choose.
+          </p>
+          <div className="word-rise mt-8 flex justify-center" style={{ ['--i' as string]: 8 }}>
+            <ButtonA href={telHref(branding.phone)} className="px-7 text-base">
+              <Icon name="phone" className="h-4 w-4" /> Call {branding.phone}
+            </ButtonA>
+          </div>
+        </Container>
+      </section>
+
+      <MenuTabs categories={menu} />
+
+      {menu.map((cat, i) => (
+        <MenuSection key={cat.id} cat={cat} index={i} />
+      ))}
+
+      <Container>
+        <p className="mx-auto max-w-xl text-center text-sm text-ink-soft">
+          Prices may vary with length, design and add-ons, so every price is a starting price
+          (shown with a +). Call {branding.phone} for an exact quote.
         </p>
-        <ButtonLink to="/book">Book Appointment</ButtonLink>
+      </Container>
+
+      <div className="mt-16">
+        <SipAndPolish />
       </div>
-    </Container>
+      <CtaBanner />
+    </>
   )
 }

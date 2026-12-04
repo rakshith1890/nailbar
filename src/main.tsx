@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import './index.css'
 import App from './App.tsx'
+
+// Reveal-on-scroll hides content only once we know JS can show it again.
+if ('IntersectionObserver' in window) document.documentElement.classList.add('js-motion')
 import { BrandingProvider } from './context/BrandingContext'
 
 createRoot(document.getElementById('root')!).render(

@@ -1,3 +1,4 @@
+// Real reviews only (from the current Bliss site). Add Google reviews as the owner supplies them.
 export interface Testimonial {
   id: string
   name: string
@@ -8,23 +9,15 @@ export interface Testimonial {
 export const testimonials: Testimonial[] = [
   {
     id: 't1',
-    name: 'Amanda R.',
+    name: 'Elizabeth Santillana',
     quote:
-      'The most relaxing manicure I’ve had in the city. The space is gorgeous and my gel set lasted three full weeks.',
+      'Absolutely loved it! Had dip nails, and cucumber organic pedicure, and omg! amazing. They took their time, and made sure I was satisfied with the work they did. Found my new place!',
     rating: 5,
   },
   {
     id: 't2',
-    name: 'Priya K.',
-    quote:
-      'Booking online took thirty seconds and they actually ran on time. My nail tech remembered my go-to shade from last visit.',
-    rating: 5,
-  },
-  {
-    id: 't3',
-    name: 'Jasmine T.',
-    quote:
-      'Obsessed with the nail art add-on. Clean lines, great color matching, and the staff are so warm.',
+    name: 'Meredith Woosley',
+    quote: 'Great new nail salon! Staff was very friendly and professional. My nails look great!',
     rating: 5,
   },
 ]

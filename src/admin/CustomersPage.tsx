@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { smsHref, telHref } from '../data/business'
 import Icon from '../components/ui/Icon'
 import { ago, buildCustomers, downloadCsv, relDay, searchInput, useAdminData, type Customer } from './data'
-import { Empty, PageHead, StatusChip } from './ui'
+import { DataStatus, Empty, PageHead, StatusChip } from './ui'
 
 function initials(name: string) {
   return name
@@ -44,20 +44,32 @@ function CustomerRow({ c, open, toggle }: { c: Customer; open: boolean; toggle: 
           </span>
           <span className="block text-xs text-ink-soft">last seen {ago(c.lastSeen)}</span>
         </span>
-        <Icon name="arrow" className={`h-4 w-4 shrink-0 text-ink-soft transition-transform ${open ? '-rotate-90' : 'rotate-90'}`} />
+        <Icon
+          name="arrow"
+          className={`h-4 w-4 shrink-0 text-ink-soft transition-transform ${open ? '-rotate-90' : 'rotate-90'}`}
+        />
       </button>
 
       {open && (
         <div className="gallery-in border-t border-ink/10 p-4 sm:p-5">
           <div className="flex flex-wrap gap-2">
-            <a href={telHref(c.phone)} className="btn-jelly inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium">
+            <a
+              href={telHref(c.phone)}
+              className="btn-jelly inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm font-medium"
+            >
               <Icon name="phone" className="h-4 w-4" /> Call
             </a>
-            <a href={smsHref(c.phone)} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm text-ink hover:bg-blush/60">
+            <a
+              href={smsHref(c.phone)}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm text-ink hover:bg-blush/60"
+            >
               <Icon name="chat" className="h-4 w-4" /> Text
             </a>
             {c.email && (
-              <a href={`mailto:${c.email}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm text-ink hover:bg-blush/60">
+              <a
+                href={`mailto:${c.email}`}
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-4 text-sm text-ink hover:bg-blush/60"
+              >
                 <Icon name="mail" className="h-4 w-4" /> {c.email}
               </a>
             )}
@@ -79,7 +91,9 @@ function CustomerRow({ c, open, toggle }: { c: Customer; open: boolean; toggle: 
 
           {c.services.length > 0 && (
             <div className="mt-4">
-              <p className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-rose-deep">Has asked for</p>
+              <p className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-rose-deep">
+                Has asked for
+              </p>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {c.services.map((s) => (
                   <li key={s} className="rounded-full bg-blush/70 px-3 py-1 text-xs text-ink">
@@ -94,19 +108,26 @@ function CustomerRow({ c, open, toggle }: { c: Customer; open: boolean; toggle: 
           <ol className="mt-2 space-y-2">
             {history.map((h) =>
               h.kind === 'request' ? (
-                <li key={h.r.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-white/70 px-3 py-2 text-sm">
+                <li
+                  key={h.r.id}
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-white/70 px-3 py-2 text-sm"
+                >
                   <Icon name="calendar" className="h-4 w-4 text-rose-deep" />
                   <span className="text-ink">
                     {relDay(h.r.date)} · {h.r.time}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-ink-soft">{(h.r.services ?? [h.r.serviceName]).join(', ')}</span>
+                  <span className="min-w-0 flex-1 truncate text-ink-soft">
+                    {(h.r.services ?? [h.r.serviceName]).join(', ')}
+                  </span>
                   <StatusChip status={h.r.status} />
                 </li>
               ) : (
                 <li key={h.m.id} className="rounded-2xl bg-white/70 px-3 py-2 text-sm">
                   <span className="flex items-center gap-3">
                     <Icon name="chat" className="h-4 w-4 text-rose-deep" />
-                    <span className="text-ink">Message {h.m.serviceInterest ? `about ${h.m.serviceInterest}` : ''}</span>
+                    <span className="text-ink">
+                      Message {h.m.serviceInterest ? `about ${h.m.serviceInterest}` : ''}
+                    </span>
                     <span className="ml-auto text-xs text-ink-soft">{ago(h.m.createdAt)}</span>
                   </span>
                   {h.m.message && <p className="mt-1 pl-7 text-ink-soft">{h.m.message}</p>}
@@ -121,7 +142,7 @@ function CustomerRow({ c, open, toggle }: { c: Customer; open: boolean; toggle: 
 }
 
 export default function CustomersPage() {
-  const { appointments, leads } = useAdminData()
+  const { appointments, leads, loading, error } = useAdminData()
   const customers = useMemo(() => buildCustomers(appointments, leads), [appointments, leads])
   const [q, setQ] = useState('')
   const [open, setOpen] = useState<string | null>(null)
@@ -136,7 +157,17 @@ export default function CustomersPage() {
 
   function exportCsv() {
     downloadCsv('bliss-customers.csv', [
-      ['Name', 'Phone', 'Email', 'Requests', 'Visits done', 'Messages', 'Services asked for', 'First contact', 'Last contact'],
+      [
+        'Name',
+        'Phone',
+        'Email',
+        'Requests',
+        'Visits done',
+        'Messages',
+        'Services asked for',
+        'First contact',
+        'Last contact',
+      ],
       ...shown.map((c) => [
         c.name,
         c.phone,
@@ -164,8 +195,17 @@ export default function CustomersPage() {
         <div className="flex flex-wrap gap-2">
           <label className="relative block">
             <span className="sr-only">Search customers</span>
-            <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, phone, service…" className={searchInput} />
+            <Icon
+              name="search"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft"
+            />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Name, phone, service…"
+              className={searchInput}
+            />
           </label>
           <button
             type="button"
@@ -181,12 +221,20 @@ export default function CustomersPage() {
         Everyone who sent a booking request or a message, matched by phone number.
       </p>
 
+      <DataStatus loading={loading} error={error} />
       {shown.length === 0 ? (
-        <Empty icon="users">{q ? 'No one matches that search.' : 'Customers appear here after their first request or message.'}</Empty>
+        <Empty icon="users">
+          {q ? 'No one matches that search.' : 'Customers appear here after their first request or message.'}
+        </Empty>
       ) : (
         <ul className="space-y-3">
           {shown.map((c) => (
-            <CustomerRow key={c.key} c={c} open={open === c.key} toggle={() => setOpen(open === c.key ? null : c.key)} />
+            <CustomerRow
+              key={c.key}
+              c={c}
+              open={open === c.key}
+              toggle={() => setOpen(open === c.key ? null : c.key)}
+            />
           ))}
         </ul>
       )}

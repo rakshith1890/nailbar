@@ -1,32 +1,35 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Branding } from '../lib/types'
-import { getBranding, setBranding as persistBranding } from '../lib/store'
+import { fetchBranding, getCachedBranding, saveBranding } from '../lib/store'
 
 interface BrandingContextValue {
   branding: Branding
-  updateBranding: (next: Branding) => void
+  /** Saves to the database (when connected) and updates the site. Throws if saving fails. */
+  updateBranding: (next: Branding) => Promise<void>
 }
 
 const BrandingContext = createContext<BrandingContextValue | null>(null)
 
 export function BrandingProvider({ children }: { children: ReactNode }) {
-  const [branding, setBranding] = useState<Branding>(() => getBranding())
+  const [branding, setBranding] = useState<Branding>(() => getCachedBranding())
 
   useEffect(() => {
-    persistBranding(branding)
-  }, [branding])
+    let live = true
+    fetchBranding().then((b) => live && setBranding(b))
+    return () => {
+      live = false
+    }
+  }, [])
 
-  function updateBranding(next: Branding) {
+  async function updateBranding(next: Branding) {
+    await saveBranding(next)
     setBranding(next)
   }
 
-  return (
-    <BrandingContext.Provider value={{ branding, updateBranding }}>
-      {children}
-    </BrandingContext.Provider>
-  )
+  return <BrandingContext.Provider value={{ branding, updateBranding }}>{children}</BrandingContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export function useBranding() {
   const ctx = useContext(BrandingContext)
   if (!ctx) throw new Error('useBranding must be used within a BrandingProvider')

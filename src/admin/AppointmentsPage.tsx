@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import type { Appointment } from '../lib/types'
 import Icon from '../components/ui/Icon'
 import { byWhen, downloadCsv, relDay, searchInput, statusMeta, todayIso, useAdminData } from './data'
-import { Empty, PageHead, RequestCard } from './ui'
+import { DataStatus, Empty, PageHead, RequestCard } from './ui'
 
 const views = [
   { id: 'new', label: 'New' },
@@ -33,7 +33,7 @@ function inView(a: Appointment, v: View, today: string) {
 }
 
 export default function AppointmentsPage() {
-  const { appointments, update } = useAdminData()
+  const { appointments, update, loading, error } = useAdminData()
   const [params, setParams] = useSearchParams()
   const view = (views.some((v) => v.id === params.get('view')) ? params.get('view') : 'new') as View
   const [q, setQ] = useState('')
@@ -45,7 +45,9 @@ export default function AppointmentsPage() {
       (a) =>
         inView(a, view, today) &&
         (!term ||
-          [a.name, a.phone, a.email, a.serviceName, a.notes ?? '', a.staffNote ?? ''].some((f) => f.toLowerCase().includes(term))),
+          [a.name, a.phone, a.email, a.serviceName, a.notes ?? '', a.staffNote ?? ''].some((f) =>
+            f.toLowerCase().includes(term),
+          )),
     )
     list.sort(byWhen)
     if (view === 'past' || view === 'cancelled' || view === 'all') list.reverse()
@@ -64,7 +66,20 @@ export default function AppointmentsPage() {
 
   function exportCsv() {
     downloadCsv(`bliss-requests-${view}.csv`, [
-      ['Date', 'Time', 'Name', 'Phone', 'Email', 'Services', 'Estimate', 'Guests', 'Status', 'Guest note', 'Staff note', 'Requested'],
+      [
+        'Date',
+        'Time',
+        'Name',
+        'Phone',
+        'Email',
+        'Services',
+        'Estimate',
+        'Guests',
+        'Status',
+        'Guest note',
+        'Staff note',
+        'Requested',
+      ],
       ...shown.map((a) => [
         a.date,
         a.time,
@@ -88,8 +103,17 @@ export default function AppointmentsPage() {
         <div className="flex flex-wrap gap-2">
           <label className="relative block">
             <span className="sr-only">Search requests</span>
-            <Icon name="search" className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft" />
-            <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, phone, service…" className={searchInput} />
+            <Icon
+              name="search"
+              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-soft"
+            />
+            <input
+              type="search"
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Name, phone, service…"
+              className={searchInput}
+            />
           </label>
           <button
             type="button"
@@ -102,7 +126,12 @@ export default function AppointmentsPage() {
         </div>
       </PageHead>
 
-      <div role="tablist" aria-label="Filter requests" className="glass mb-6 flex gap-1 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <DataStatus loading={loading} error={error} />
+      <div
+        role="tablist"
+        aria-label="Filter requests"
+        className="glass mb-6 flex gap-1 overflow-x-auto rounded-full p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {views.map((v) => {
           const count = appointments.filter((a) => inView(a, v.id, today)).length
           const on = v.id === view
@@ -126,7 +155,11 @@ export default function AppointmentsPage() {
 
       {groups.length === 0 ? (
         <Empty icon="calendar">
-          {q ? 'No requests match that search.' : view === 'new' ? 'No new requests. Nice work!' : 'Nothing here yet.'}
+          {q
+            ? 'No requests match that search.'
+            : view === 'new'
+              ? 'No new requests. Nice work!'
+              : 'Nothing here yet.'}
         </Empty>
       ) : (
         <div className="space-y-8">

@@ -17,8 +17,8 @@ export default function AdminLayout() {
   const { appointments } = useAdminData()
   const pending = appointments.filter((a) => a.status === 'pending').length
 
-  function handleLogout() {
-    logout()
+  async function handleLogout() {
+    await logout()
     navigate('/admin/login', { replace: true })
   }
 
@@ -37,7 +37,10 @@ export default function AdminLayout() {
   return (
     <div className="relative min-h-screen overflow-x-clip bg-porcelain">
       <div className="blob -left-32 top-0 h-[26rem] w-[26rem] bg-blush" />
-      <div className="blob right-[-8rem] top-1/3 h-[30rem] w-[30rem] bg-lilac/70" style={{ animationDelay: '-7s' }} />
+      <div
+        className="blob right-[-8rem] top-1/3 h-[30rem] w-[30rem] bg-lilac/70"
+        style={{ animationDelay: '-7s' }}
+      />
 
       {/* phones & tablets: top bar + scrolling tabs */}
       <header className="glass sticky top-0 z-30 lg:hidden">
@@ -54,7 +57,10 @@ export default function AdminLayout() {
             <Icon name="logout" className="h-4 w-4" /> Log out
           </button>
         </div>
-        <nav aria-label="Admin" className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <nav
+          aria-label="Admin"
+          className="flex gap-1 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {links.map((l) => (
             <NavLink key={l.to} to={l.to} end={l.end} className={linkClass}>
               <Icon name={l.icon} className="h-4 w-4" /> {l.label}

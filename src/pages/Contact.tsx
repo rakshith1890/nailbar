@@ -22,19 +22,29 @@ function Hero() {
       <div className="blob right-[-6rem] top-16 h-96 w-96 bg-lilac" style={{ animationDelay: '-5s' }} />
       <div className="blob bottom-0 left-1/3 h-56 w-56 bg-champagne/80" style={{ animationDelay: '-10s' }} />
       <Container className="relative">
-        <p className="word-rise text-[0.7rem] font-medium uppercase tracking-[0.3em] text-rose-deep">Visit & contact</p>
+        <p className="word-rise text-[0.7rem] font-medium uppercase tracking-[0.3em] text-rose-deep">
+          Visit & contact
+        </p>
         <AnimatedHeadline
           text="Come in and"
           accents={['unwind', 'sip', 'sparkle', 'say hi']}
           className="mx-auto mt-5 max-w-3xl font-display text-[3rem] font-light leading-[1] tracking-tight text-ink sm:text-7xl"
         />
-        <p className="word-rise mx-auto mt-6 max-w-lg text-lg leading-relaxed text-ink-soft" style={{ ['--i' as string]: 5 }}>
+        <p
+          className="word-rise mx-auto mt-6 max-w-lg text-lg leading-relaxed text-ink-soft"
+          style={{ ['--i' as string]: 5 }}
+        >
           The quickest way to book is a call or a text. We&rsquo;re on E US-175 in Kaufman, with a drink
           waiting for you.
         </p>
-        <div className="word-rise mt-7 flex flex-wrap items-center justify-center gap-3" style={{ ['--i' as string]: 6 }}>
+        <div
+          className="word-rise mt-7 flex flex-wrap items-center justify-center gap-3"
+          style={{ ['--i' as string]: 6 }}
+        >
           <span className="glass inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm text-ink">
-            <span className={`h-2 w-2 rounded-full ${status.open ? 'animate-pulse bg-emerald-500' : 'bg-rose-glaze'}`} />
+            <span
+              className={`h-2 w-2 rounded-full ${status.open ? 'animate-pulse bg-emerald-500' : 'bg-rose-glaze'}`}
+            />
             {status.label}
           </span>
           <ButtonA href={telHref(branding.phone)} className="px-7">
@@ -83,7 +93,9 @@ function WayCard({
         >
           <Icon name={icon} className="h-5 w-5" />
         </span>
-        <span className="mt-5 text-[0.7rem] font-medium uppercase tracking-[0.24em] text-ink/70">{label}</span>
+        <span className="mt-5 text-[0.7rem] font-medium uppercase tracking-[0.24em] text-ink/70">
+          {label}
+        </span>
         <span className="mt-1 break-words font-display text-2xl leading-tight">{value}</span>
         <span className={`mt-2 text-sm ${featured ? 'text-ink/80' : 'text-ink-soft'}`}>{note}</span>
         <span className="mt-auto flex items-center gap-1 pt-5 text-sm font-medium text-rose-deep">
@@ -172,7 +184,9 @@ function VisitInfo() {
                 <Icon name="clock" className="h-4 w-4" /> Hours
               </h3>
               <span className="flex items-center gap-2 text-xs text-ink-soft">
-                <span className={`h-2 w-2 rounded-full ${status.open ? 'bg-emerald-500' : 'bg-rose-glaze'}`} />
+                <span
+                  className={`h-2 w-2 rounded-full ${status.open ? 'bg-emerald-500' : 'bg-rose-glaze'}`}
+                />
                 {status.label}
               </span>
             </div>
@@ -257,20 +271,33 @@ function MessageForm() {
   const { branding } = useBranding()
   const [sent, setSent] = useState<string | null>(null)
   const [form, setForm] = useState({ name: '', phone: '', email: '', interest: '', message: '' })
-  const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
+  const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
+    setForm({ ...form, [k]: e.target.value })
 
-  function handleSubmit(e: FormEvent) {
+  const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
+
+  async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    addLead({
-      name: form.name.trim(),
-      phone: form.phone.trim(),
-      email: form.email.trim(),
-      serviceInterest: form.interest || undefined,
-      message: form.message.trim() || undefined,
-      source: 'contact-form',
-    })
-    setSent(form.name.trim().split(' ')[0] || 'friend')
-    setForm({ name: '', phone: '', email: '', interest: '', message: '' })
+    if (sending) return
+    setSending(true)
+    setSendError('')
+    try {
+      await addLead({
+        name: form.name.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        serviceInterest: form.interest || undefined,
+        message: form.message.trim() || undefined,
+        source: 'contact-form',
+      })
+      setSent(form.name.trim().split(' ')[0] || 'friend')
+      setForm({ name: '', phone: '', email: '', interest: '', message: '' })
+    } catch {
+      setSendError(`We couldn't send that just now. Please try again, or call us at ${branding.phone}.`)
+    } finally {
+      setSending(false)
+    }
   }
 
   return (
@@ -286,7 +313,10 @@ function MessageForm() {
             </h2>
             <p className="mt-5 max-w-md leading-relaxed text-ink-soft">
               Leave your details and we&rsquo;ll call or text you back. For an appointment today, calling{' '}
-              <a href={telHref(branding.phone)} className="font-medium text-rose-deep underline-offset-4 hover:underline">
+              <a
+                href={telHref(branding.phone)}
+                className="font-medium text-rose-deep underline-offset-4 hover:underline"
+              >
                 {branding.phone}
               </a>{' '}
               is quickest.
@@ -319,7 +349,8 @@ function MessageForm() {
                 </span>
                 <p className="font-script text-5xl text-rose-deep">thank you, {sent}!</p>
                 <p className="max-w-sm text-ink-soft">
-                  Your note is with the team and we&rsquo;ll get back to you soon. Need us sooner? Give us a call.
+                  Your note is with the team and we&rsquo;ll get back to you soon. Need us sooner? Give us a
+                  call.
                 </p>
                 <div className="mt-2 flex flex-wrap justify-center gap-3">
                   <ButtonA href={telHref(branding.phone)} className="px-6">
@@ -334,7 +365,14 @@ function MessageForm() {
               <form onSubmit={handleSubmit} className="grid gap-5 sm:grid-cols-2">
                 <div className="sm:col-span-2">
                   <Field label="Your name">
-                    <input required type="text" autoComplete="name" value={form.name} onChange={set('name')} className={inputClass} />
+                    <input
+                      required
+                      type="text"
+                      autoComplete="name"
+                      value={form.name}
+                      onChange={set('name')}
+                      className={inputClass}
+                    />
                   </Field>
                 </div>
                 <Field label="Phone" hint="so we can call or text back">
@@ -351,11 +389,25 @@ function MessageForm() {
                   />
                 </Field>
                 <Field label="Email" hint="optional">
-                  <input type="email" autoComplete="email" value={form.email} onChange={set('email')} className={inputClass} />
+                  <input
+                    type="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={set('email')}
+                    className={inputClass}
+                  />
                 </Field>
                 <div className="sm:col-span-2">
                   <Field label="I'm asking about" hint="optional">
-                    <select value={form.interest} onChange={set('interest')} className={`${inputClass} appearance-none bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat pr-10`} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b5536b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")" }}>
+                    <select
+                      value={form.interest}
+                      onChange={set('interest')}
+                      className={`${inputClass} appearance-none bg-[length:1rem] bg-[right_1rem_center] bg-no-repeat pr-10`}
+                      style={{
+                        backgroundImage:
+                          "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b5536b' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E\")",
+                      }}
+                    >
                       <option value="">Just saying hello</option>
                       {menu.map((c) => (
                         <option key={c.id} value={c.tab}>
@@ -378,9 +430,15 @@ function MessageForm() {
                   </Field>
                 </div>
                 <div className="flex flex-col gap-3 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between">
-                  <p className="text-xs text-ink-soft">Every price on our menu is a starting price.</p>
+                  {sendError ? (
+                    <p role="alert" className="text-sm text-rose-deep">
+                      {sendError}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-ink-soft">Every price on our menu is a starting price.</p>
+                  )}
                   <Button type="submit" className="px-8 text-base">
-                    Send message <Icon name="arrow" className="h-4 w-4" />
+                    {sending ? 'Sending…' : 'Send message'} <Icon name="arrow" className="h-4 w-4" />
                   </Button>
                 </div>
               </form>

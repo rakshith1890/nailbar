@@ -4,7 +4,15 @@ import type { Appointment, AppointmentStatus } from '../lib/types'
 import Icon, { type IconName } from '../components/ui/Icon'
 import { ago, relDay, statusMeta } from './data'
 
-export function PageHead({ eyebrow, title, children }: { eyebrow: string; title: ReactNode; children?: ReactNode }) {
+export function PageHead({
+  eyebrow,
+  title,
+  children,
+}: {
+  eyebrow: string
+  title: ReactNode
+  children?: ReactNode
+}) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -16,7 +24,17 @@ export function PageHead({ eyebrow, title, children }: { eyebrow: string; title:
   )
 }
 
-export function Panel({ title, action, children, className = '' }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function Panel({
+  title,
+  action,
+  children,
+  className = '',
+}: {
+  title: string
+  action?: ReactNode
+  children: ReactNode
+  className?: string
+}) {
   return (
     <section className={`glass rounded-[1.75rem] p-5 sm:p-6 ${className}`}>
       <div className="mb-4 flex items-center justify-between gap-3">
@@ -42,7 +60,9 @@ export function Empty({ icon, children }: { icon: IconName; children: ReactNode 
 export function StatusChip({ status }: { status: AppointmentStatus }) {
   const m = statusMeta[status]
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${m.chip}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${m.chip}`}
+    >
       <span className={`h-1.5 w-1.5 rounded-full ${m.dot}`} />
       {m.label}
     </span>
@@ -52,7 +72,10 @@ export function StatusChip({ status }: { status: AppointmentStatus }) {
 const chipBtn =
   'inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-sm transition-colors disabled:opacity-40'
 
-const nextActions: Record<AppointmentStatus, { to: AppointmentStatus; label: string; icon: IconName; primary?: boolean }[]> = {
+const nextActions: Record<
+  AppointmentStatus,
+  { to: AppointmentStatus; label: string; icon: IconName; primary?: boolean }[]
+> = {
   pending: [
     { to: 'confirmed', label: 'Confirm', icon: 'check', primary: true },
     { to: 'cancelled', label: 'Decline', icon: 'close' },
@@ -145,7 +168,11 @@ export function RequestCard({
             </button>
           </div>
         ) : a.staffNote ? (
-          <button type="button" onClick={() => setEditing(true)} className="mt-3 block text-left text-sm text-ink-soft hover:text-ink">
+          <button
+            type="button"
+            onClick={() => setEditing(true)}
+            className="mt-3 block text-left text-sm text-ink-soft hover:text-ink"
+          >
             <span className="font-medium text-rose-deep">Staff note:</span> {a.staffNote}
           </button>
         ) : null)}
@@ -158,16 +185,22 @@ export function RequestCard({
           <Icon name="chat" className="h-4 w-4" /> Text
         </a>
         {a.email && (
-          <a href={`mailto:${a.email}`} className={`${chipBtn} bg-white text-ink hover:bg-blush/60`} title={a.email}>
+          <a
+            href={`mailto:${a.email}`}
+            className={`${chipBtn} bg-white text-ink hover:bg-blush/60`}
+            title={a.email}
+          >
             <Icon name="mail" className="h-4 w-4" /> Email
           </a>
         )}
-        {a.contactPref && (
-          <span className="text-xs text-ink-soft">prefers a {a.contactPref}</span>
-        )}
+        {a.contactPref && <span className="text-xs text-ink-soft">prefers a {a.contactPref}</span>}
         <span className="ml-auto flex flex-wrap gap-2">
           {onNote && !editing && (
-            <button type="button" onClick={() => setEditing(true)} className={`${chipBtn} text-ink-soft hover:bg-white hover:text-ink`}>
+            <button
+              type="button"
+              onClick={() => setEditing(true)}
+              className={`${chipBtn} text-ink-soft hover:bg-white hover:text-ink`}
+            >
               {a.staffNote ? 'Edit note' : 'Add note'}
             </button>
           )}
@@ -185,4 +218,21 @@ export function RequestCard({
       </div>
     </article>
   )
+}
+
+/** Loading / error line shown above admin lists. */
+export function DataStatus({ loading, error }: { loading: boolean; error: string }) {
+  if (error)
+    return (
+      <p role="alert" className="mb-6 rounded-2xl bg-blush px-4 py-3 text-sm text-rose-deep">
+        Couldn&rsquo;t reach the database: {error}
+      </p>
+    )
+  if (loading)
+    return (
+      <p role="status" className="mb-6 flex items-center gap-2 text-sm text-ink-soft">
+        <span className="h-2 w-2 animate-pulse rounded-full bg-rose-glaze" /> Loading the latest…
+      </p>
+    )
+  return null
 }

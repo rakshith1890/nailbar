@@ -323,7 +323,7 @@ function MessageForm() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3 text-sm">
               <a
-                href={business.googleReviewsUrl}
+                href={business.googleWriteReviewUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="glass inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-ink hover:bg-white/90"

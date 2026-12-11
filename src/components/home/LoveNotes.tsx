@@ -50,7 +50,7 @@ export default function LoveNotes() {
           <ButtonA href={business.googleReviewsUrl} target="_blank" rel="noreferrer" variant="secondary">
             <Icon name="star" filled className="h-4 w-4 text-[#d9a84e]" /> Read all reviews on Google
           </ButtonA>
-          <ButtonA href={business.googleReviewsUrl} target="_blank" rel="noreferrer" variant="ghost">
+          <ButtonA href={business.googleWriteReviewUrl} target="_blank" rel="noreferrer" variant="ghost">
             Leave us a love note
           </ButtonA>
         </div>

@@ -9,8 +9,12 @@ export const business = {
   address: '380 E US-175 Suite 100, Kaufman, TX 75142',
   phone: '(972) 962-1141',
   email: 'blissnailbarkaufman@gmail.com',
-  googleReviewsUrl:
-    'https://www.google.com/maps/search/?api=1&query=Bliss+Nail+Bar+380+E+US-175+Kaufman+TX+75142',
+  // Google Place ID for Bliss Nail Bar, 380 E US-175 Ste 100 (from Google's Place ID Finder).
+  googlePlaceId: 'ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
+  /** The salon's own Google listing, where people read reviews. */
+  googleReviewsUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
+  /** Opens Google's "write a review" box for the salon directly. */
+  googleWriteReviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
   yelpUrl: 'https://www.yelp.com/biz/bliss-nail-bar-kaufman',
   directionsUrl:
     'https://www.google.com/maps/dir/?api=1&destination=Bliss+Nail+Bar,+380+E+US-175+Suite+100,+Kaufman,+TX+75142',

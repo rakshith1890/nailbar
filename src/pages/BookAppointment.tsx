@@ -542,7 +542,7 @@ export default function BookAppointment() {
           </p>
           <AnimatedHeadline
             text="Save me a"
-            accents={['chair', 'pedi', 'moment', 'margarita']}
+            accents={['chair', 'pedi', 'moment', 'cocktail']}
             className="mx-auto mt-4 max-w-3xl font-display text-[2.75rem] font-light leading-[1] tracking-tight text-ink sm:text-6xl"
           />
           <p className="word-rise mx-auto mt-5 max-w-lg text-ink-soft" style={{ ['--i' as string]: 4 }}>

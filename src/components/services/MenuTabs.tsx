@@ -30,8 +30,9 @@ export default function MenuTabs({ categories }: { categories: MenuCategory[] })
   }, [active])
 
   return (
-    <div className="sticky top-16 z-30 md:top-20">
-      <div className="glass mx-4 max-w-6xl rounded-full sm:mx-8 lg:mx-auto">
+    // A solid full-width strip, so the page never shows through or around the tabs while scrolling.
+    <div className="sticky top-16 z-30 bg-porcelain py-2 shadow-[0_12px_24px_-20px_rgba(59,47,63,0.35)] md:top-20">
+      <div className="mx-4 max-w-6xl rounded-full border border-white bg-white shadow-[0_10px_30px_-18px_rgba(59,47,63,0.3)] sm:mx-8 lg:mx-auto">
         <nav
           ref={bar}
           aria-label="Menu sections"

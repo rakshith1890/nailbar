@@ -15,7 +15,7 @@ export default function SipAndPolish() {
           title="Drinks are"
           accent="on us."
           note="cheers, darling"
-          description="Complimentary cocktails, wine, champagne, frozen margaritas, soft drinks, juice and water while you're pampered. Two drinks per guest, on the house."
+          description="Complimentary cocktails, wine and soft drinks while you're pampered. Two drinks per guest, on the house."
         />
 
         <div
@@ -51,7 +51,7 @@ export default function SipAndPolish() {
               </div>
             ))}
 
-          <ul className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+          <ul className="mt-6 grid gap-2.5 sm:grid-cols-[1fr_2fr]">
             {drinks
               .filter((g) => !g.feature)
               .map((g) => {

@@ -39,7 +39,7 @@ export default function Hero() {
             className="word-rise mt-6 max-w-md text-lg leading-relaxed text-ink-soft"
             style={{ ['--i' as string]: 7 }}
           >
-            Organic pedicures, glossy gel and dip, lashes and brows, and a frozen margarita on the
+            Organic pedicures, glossy gel and dip, lashes and brows, and a cocktail on the
             house while you relax.
           </p>
 
@@ -96,7 +96,7 @@ export default function Hero() {
             <div className="glass rounded-[1.5rem] p-4">
               <p className="text-[0.65rem] font-medium uppercase tracking-[0.22em] text-rose-deep">On the house</p>
               <p className="mt-1 font-display text-xl italic leading-tight text-ink">
-                Frozen margaritas, mimosas &amp; champagne
+                Tequila sunrise, sangria &amp; moscato
               </p>
             </div>
           </div>

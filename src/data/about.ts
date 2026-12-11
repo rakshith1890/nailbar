@@ -26,7 +26,7 @@ export const story: { eyebrow: string; title: string; accent: string; body: stri
     eyebrow: 'Tasty drinks',
     title: 'Your little',
     accent: 'escape',
-    body: 'We do pretty nails and make luscious drinks. A cocktail, a glass of wine or a frozen margarita while you are pampered. Two drinks are on us, every visit.',
+    body: 'We do pretty nails and make luscious drinks. A cocktail, a glass of wine or a soft drink while you are pampered. Two drinks are on us, every visit.',
     note: 'cheers to you',
     photo: 'drinks',
   },

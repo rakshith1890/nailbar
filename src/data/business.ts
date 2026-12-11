@@ -99,7 +99,7 @@ export const promises = [
   },
   {
     title: 'Tasty drinks',
-    body: 'Complimentary cocktails, wine, champagne and frozen margaritas while you relax.',
+    body: 'Complimentary cocktails, wine and soft drinks while you relax.',
     icon: 'glass',
   },
   {
@@ -124,31 +124,17 @@ export const reviews = [
   },
 ]
 
-// Complimentary drinks, exactly as on blissnailbarkaufman.com/services (limit 2 per customer).
+// Complimentary drinks, as the owner gave them in December 2026 (limit 2 per customer).
 export const drinksLimit = 'Limit 2 drinks per customer'
 
 export const drinks: { group: string; items: string[]; feature?: boolean }[] = [
   {
     group: 'Cocktails',
     feature: true,
-    items: [
-      'Cosmopolitan',
-      'Sex on the Beach',
-      'Mai Tai',
-      'Blue Hawaiian',
-      'Mojito',
-      'Tequila Sunrise',
-      'Mimosa',
-      'Frozen Margaritas · lime or strawberry',
-      'Long Island',
-    ],
+    items: ['Tequila Sunrise', 'Cosmopolitan', 'Sex on the Beach'],
   },
-  { group: 'Red wine', items: ['Merlot', 'Sangria'] },
-  { group: 'White wine', items: ['Chardonnay', 'Moscato'] },
-  { group: 'Champagne', items: ['Champagne'] },
+  { group: 'Wine', items: ['Moscato', 'Sangria'] },
   { group: 'Soft drinks', items: ['Coke', 'Diet Coke', 'Dr Pepper', 'Diet Dr Pepper', 'Sprite'] },
-  { group: 'Juice', items: ['Orange', 'Cranberry', 'Pineapple'] },
-  { group: 'Water', items: ['Water'] },
 ]
 
 export const marqueeWords = [
@@ -161,5 +147,5 @@ export const marqueeWords = [
   'lashes & brows',
   'waxing',
   'kids menu',
-  'frozen margaritas',
+  'tequila sunrise',
 ]

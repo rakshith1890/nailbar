@@ -185,8 +185,8 @@ Floating "Call to book" pill on desktop; sticky "Call · Text · Request" bar on
 Gift-card / promo as a small dismissible banner, never a blocking pop-up.
 
 ### Other pages
-- **Services:** jump tabs (Pedicure · Spa Pedi · Manicure · Enhancements · Dip · Waxing · Lashes ·
-  Kids · Medispa · Drinks); each opens with a split photo + story, then glossy cards with dotted
+- **Services:** jump tabs (Pedicure incl. spa pedicures · Manicure · Enhancements · Dip · Waxing · Lashes ·
+  Kids · Drinks); each opens with a split photo + story, then glossy cards with dotted
   leaders and service time; scent choices shown as little chips; FAQ accordion at the end.
 - **About:** glow hero → story → "Our 4 promises" (Pretty Nails, Healthy Products, Tasty Drinks,
   Sanitary Space) with icons → "We believe in" word list → real numbers (owner to supply) →
@@ -233,6 +233,7 @@ real customers' requests. A small backend (e.g. Supabase or Firebase) is needed 
 - **Basic Pedicure** (20 min) — $35. Salt-bath soak, pumice scrub, cuticles, trim & shape, lotion foot & calf massage, hot towel, regular polish. No callus removal. Add stone or paraffin $5 each; collagen socks or jelly $10 each; callus removal $5.
 
 ### Spa Pedicure
+_(Shown on the site together with Pedicure under one Pedicure tab, December 2026.)_
 - **Serum Spa Pedicure** (80 min) — $85. Mineral foot bath, refining skin polish, clarifying earth mask, paraffin, soothing cream with hot rock massage, skin serum, perfecting cream, collagen socks. Serums: Moisture (hydrating), Detox (deep pore cleanse), Slim (firming).
 - **Jelly Spa Pedicure** (70 min) — $75. Salt soak, sugar scrub, mud mask, callus gel, paraffin, massage cream, lotion, collagen socks. Scents: Aloe Vera, Lavender, Cherry Blossom, Jasmine.
 - **Cosmo Spa Pedicure** (60 min) — $65. 6-step: sea-salt soak, hydrating cleanser, sugar scrub, nourishing mask, massage cream, lotion; crystal-to-jelly bath. Scents: Pearl Powder, Green Tea, Chamomile, Onsen.
@@ -273,9 +274,7 @@ Eyelash full set $140 · Refill $50+ · Removal $25 · Eyelash tint $30 · Eyebr
 ### Kids Menu (10 & under)
 Deluxe manicure $23 · Deluxe pedicure $38 · Gel manicure $30 · Gel pedicure $38 · Classic manicure $14 · Classic pedicure $20 · Gel color change $18 · Color change nails/toes $6/$6
 
-### SkinSense Medispa
-Botox $11.50/unit · Juvéderm Ultra Plus XC $677/syringe · B12 injection $25 (add-on, first-time clients) · B12 with Lipo $8
-_(Confirm with owner whether this stays on the new site.)_
+_(SkinSense Medispa was removed from the site at the owner's request, December 2026.)_
 
 ### Complimentary Drinks (limit 2 per customer)
-Soft drinks (Coke, Diet Coke, Dr Pepper, Diet Dr Pepper, Sprite) · Juice (orange, cranberry, pineapple) · Red wine (Merlot, Sangria) · White wine (Chardonnay, Moscato) · Champagne · Water · Cocktails: Cosmopolitan, Sex on the Beach, Mai Tai, Blue Hawaiian, Mojito, Tequila Sunrise, Mimosa, Frozen Margaritas (lime, strawberry), Long Island
+Updated by the owner, December 2026: Cocktails (Tequila Sunrise, Cosmopolitan, Sex on the Beach) · Wine (Moscato, Sangria) · Soft drinks (Coke, Diet Coke, Dr Pepper, Diet Dr Pepper, Sprite). No frozen margaritas, mimosas or champagne.

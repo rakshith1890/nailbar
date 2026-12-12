@@ -5,12 +5,20 @@ import SectionHeading from '../ui/SectionHeading'
 import { ButtonA } from '../ui/Button'
 import Icon from '../ui/Icon'
 
-const AUTO_MS = 6000
+/** Auto-scroll speed in pixels per second: a slow, steady drift. */
+const DRIFT_PX_PER_S = 18
+/** Pause at the last review before gliding back to the first. */
+const END_HOLD_MS = 2500
+/** After a swipe on a phone, wait this long before drifting again. */
+const TOUCH_RESUME_MS = 5000
 
 export default function LoveNotes() {
   const [canScroll, setCanScroll] = useState({ prev: false, next: false })
+  // Snap points fight a slow drift, so snapping is only on while the visitor is in control.
+  const [drifting, setDrifting] = useState(false)
   const track = useRef<HTMLDivElement>(null)
   const paused = useRef(false)
+  const touchTimer = useRef<number | undefined>(undefined)
 
   const updateArrows = useCallback(() => {
     const el = track.current
@@ -40,18 +48,50 @@ export default function LoveNotes() {
     else el.scrollBy({ left: dir * by, behavior: 'smooth' })
   }, [])
 
-  // Gentle auto-advance; stops while the visitor hovers, focuses or touches it, and for reduced motion.
+  // Slow continuous drift; stops while the visitor hovers, focuses or touches it, and never runs
+  // for reduced motion. At the end it rests, then glides back to the first review.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const id = window.setInterval(() => {
+    let frame = 0
+    let last = 0
+    let pos = -1
+    let holdUntil = 0
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick)
       const el = track.current
-      if (!paused.current && el && el.scrollWidth > el.clientWidth + 4) step(1)
-    }, AUTO_MS)
-    return () => window.clearInterval(id)
-  }, [step])
+      const dt = last ? Math.min(now - last, 100) : 0
+      last = now
+      const max = el ? el.scrollWidth - el.clientWidth : 0
+      if (!el || max <= 4 || paused.current || now < holdUntil) {
+        pos = -1
+        setDrifting(false)
+        return
+      }
+      setDrifting(true)
+      if (pos < 0) pos = el.scrollLeft
+      if (pos >= max - 1) {
+        holdUntil = now + END_HOLD_MS
+        window.setTimeout(() => {
+          if (!paused.current) el.scrollTo({ left: 0, behavior: 'smooth' })
+        }, END_HOLD_MS - 1200)
+        return
+      }
+      pos = Math.min(max, pos + (DRIFT_PX_PER_S * dt) / 1000)
+      el.scrollLeft = pos
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [])
 
-  const pause = () => (paused.current = true)
+  const pause = () => {
+    window.clearTimeout(touchTimer.current)
+    paused.current = true
+  }
   const resume = () => (paused.current = false)
+  const resumeAfterTouch = () => {
+    window.clearTimeout(touchTimer.current)
+    touchTimer.current = window.setTimeout(resume, TOUCH_RESUME_MS)
+  }
   const overflow = canScroll.prev || canScroll.next
 
   return (
@@ -72,6 +112,7 @@ export default function LoveNotes() {
           onFocus={pause}
           onBlur={resume}
           onTouchStart={pause}
+          onTouchEnd={resumeAfterTouch}
         >
           <div
             ref={track}
@@ -79,7 +120,9 @@ export default function LoveNotes() {
             aria-roledescription="carousel"
             aria-label="Guest reviews"
             tabIndex={0}
-            className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto scroll-smooth px-4 pb-6 pt-8 [scrollbar-width:none] focus-visible:outline-none [&::-webkit-scrollbar]:hidden"
+            className={`-mx-4 flex scroll-px-4 gap-6 overflow-x-auto px-4 pb-6 pt-8 [scrollbar-width:none] focus-visible:outline-none [&::-webkit-scrollbar]:hidden ${
+              drifting ? '' : 'snap-x snap-mandatory scroll-smooth'
+            }`}
           >
             {reviews.map((r, i) => (
               <figure

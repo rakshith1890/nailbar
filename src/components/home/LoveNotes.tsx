@@ -6,7 +6,7 @@ import { ButtonA } from '../ui/Button'
 import Icon from '../ui/Icon'
 
 /** Auto-scroll speed in pixels per second: a slow, steady drift. */
-const DRIFT_PX_PER_S = 18
+const DRIFT_PX_PER_S = 35
 /** Pause at the last review before gliding back to the first. */
 const END_HOLD_MS = 2500
 /** After a swipe on a phone, wait this long before drifting again. */

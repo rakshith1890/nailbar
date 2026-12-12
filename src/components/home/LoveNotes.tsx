@@ -14,8 +14,15 @@ const TOUCH_RESUME_MS = 5000
 
 export default function LoveNotes() {
   const [canScroll, setCanScroll] = useState({ prev: false, next: false })
-  // Snap points fight a slow drift, so snapping is only on while the visitor is in control.
-  const [drifting, setDrifting] = useState(false)
+  // Snap points fight a slow drift and would shift the cards when the drift pauses, so snapping is
+  // only switched on while the visitor scrolls the reviews themselves (swipe, trackpad, keys).
+  const [snapOn, setSnapOn] = useState(false)
+  const snapRef = useRef(false)
+  const setSnap = (on: boolean) => {
+    if (snapRef.current === on) return
+    snapRef.current = on
+    setSnapOn(on)
+  }
   const track = useRef<HTMLDivElement>(null)
   const paused = useRef(false)
   const touchTimer = useRef<number | undefined>(undefined)
@@ -38,14 +45,23 @@ export default function LoveNotes() {
     }
   }, [updateArrows])
 
+  // Arrows move to the next/previous card's edge, wherever the drift left off.
   const step = useCallback((dir: 1 | -1) => {
     const el = track.current
-    const card = el?.firstElementChild as HTMLElement | null
-    if (!el || !card) return
-    const by = card.offsetWidth + parseFloat(getComputedStyle(el).columnGap || '0')
-    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4
-    if (dir === 1 && atEnd) el.scrollTo({ left: 0, behavior: 'smooth' })
-    else el.scrollBy({ left: dir * by, behavior: 'smooth' })
+    if (!el || !el.children.length) return
+    const cards = [...el.children] as HTMLElement[]
+    const stops = cards.map((c) => c.offsetLeft - cards[0].offsetLeft)
+    const max = el.scrollWidth - el.clientWidth
+    const now = el.scrollLeft
+    let target: number
+    if (dir === 1) {
+      const next = stops.find((x) => x > now + 2)
+      target = next === undefined || now >= max - 2 ? 0 : Math.min(next, max)
+    } else {
+      const prev = [...stops].reverse().find((x) => x < now - 2)
+      target = prev ?? 0
+    }
+    el.scrollTo({ left: target, behavior: 'smooth' })
   }, [])
 
   // Slow continuous drift; stops while the visitor hovers, focuses or touches it, and never runs
@@ -64,11 +80,12 @@ export default function LoveNotes() {
       const max = el ? el.scrollWidth - el.clientWidth : 0
       if (!el || max <= 4 || paused.current || now < holdUntil) {
         pos = -1
-        setDrifting(false)
         return
       }
-      setDrifting(true)
-      if (pos < 0) pos = el.scrollLeft
+      if (pos < 0) {
+        setSnap(false)
+        pos = el.scrollLeft
+      }
       if (pos >= max - 1) {
         holdUntil = now + END_HOLD_MS
         window.setTimeout(() => {
@@ -111,7 +128,10 @@ export default function LoveNotes() {
           onMouseLeave={resume}
           onFocus={pause}
           onBlur={resume}
-          onTouchStart={pause}
+          onTouchStart={() => {
+            pause()
+            setSnap(true)
+          }}
           onTouchEnd={resumeAfterTouch}
         >
           <div
@@ -120,15 +140,29 @@ export default function LoveNotes() {
             aria-roledescription="carousel"
             aria-label="Guest reviews"
             tabIndex={0}
+            onWheel={(e) => Math.abs(e.deltaX) > Math.abs(e.deltaY) && setSnap(true)}
+            onKeyDown={() => setSnap(true)}
             className={`-mx-4 flex scroll-px-4 gap-6 overflow-x-auto px-4 pb-6 pt-8 [scrollbar-width:none] focus-visible:outline-none [&::-webkit-scrollbar]:hidden ${
-              drifting ? '' : 'snap-x snap-mandatory scroll-smooth'
+              snapOn ? 'snap-x snap-mandatory' : ''
             }`}
           >
             {reviews.map((r, i) => (
               <figure
                 key={i}
-                className="glass relative flex w-[85%] shrink-0 snap-start flex-col rounded-[2rem] p-8 sm:w-[60%] sm:p-9 lg:w-[calc((100%-3rem)/3)]"
+                className={`glass group relative flex w-[85%] shrink-0 snap-start flex-col rounded-[2rem] p-8 transition-shadow sm:w-[60%] sm:p-9 lg:w-[calc((100%-3rem)/3)] ${
+                  r.url ? 'hover:bg-white/80 hover:shadow-[0_24px_50px_-24px_rgba(181,83,107,0.45)]' : ''
+                }`}
               >
+                {r.url && (
+                  // The whole card opens this review on Google.
+                  <a
+                    href={r.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`Read this review on Google${r.name ? ` by ${r.name}` : ''}`}
+                    className="absolute inset-0 z-10 rounded-[2rem] focus-visible:outline-2 focus-visible:outline-rose-deep"
+                  />
+                )}
                 <Icon name="quote" filled className="absolute -top-5 left-8 h-12 w-12 text-rose-glaze" />
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex gap-0.5" aria-label="5 out of 5 stars">
@@ -137,14 +171,9 @@ export default function LoveNotes() {
                     ))}
                   </div>
                   {r.source === 'google' && (
-                    <a
-                      href={business.googleReviewsUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-[0.65rem] font-medium uppercase tracking-[0.2em] text-ink-soft hover:text-rose-deep"
-                    >
-                      Google review
-                    </a>
+                    <span className="flex items-center gap-1 text-[0.65rem] font-medium uppercase tracking-[0.2em] text-ink-soft transition-colors group-hover:text-rose-deep">
+                      Google review {r.url && <Icon name="arrow" className="h-3 w-3" />}
+                    </span>
                   )}
                 </div>
                 <blockquote className="mt-4 line-clamp-8 font-display text-lg font-light leading-snug text-ink sm:text-xl">

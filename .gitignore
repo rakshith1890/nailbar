@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Claude Code agents and skills stay local to each machine
+.claude/agents/
+.claude/skills/

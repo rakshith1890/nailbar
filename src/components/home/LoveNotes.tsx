@@ -1,55 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { business, reviews as siteReviews } from '../../data/business'
-import { fetchFiveStarReviews, googleReviewsEnabled, type GoogleReview } from '../../lib/googleReviews'
+import { business, reviews } from '../../data/business'
 import Container from '../ui/Container'
 import SectionHeading from '../ui/SectionHeading'
 import { ButtonA } from '../ui/Button'
 import Icon from '../ui/Icon'
 
-interface Note {
-  key: string
-  author: string
-  authorUrl?: string
-  authorPhoto?: string
-  text: string
-  meta: string
-}
-
-// The two real reviews from the salon's old site, shown until Google reviews load (or if they can't).
-const fallback: Note[] = siteReviews.map((r) => ({ key: r.name, author: r.name, text: r.quote, meta: r.service }))
-
-const fromGoogle = (list: GoogleReview[]): Note[] =>
-  list.map((r, i) => ({
-    key: `${r.author}-${i}`,
-    author: r.author,
-    authorUrl: r.authorUrl,
-    authorPhoto: r.authorPhoto,
-    text: r.text,
-    meta: r.when,
-  }))
-
 const AUTO_MS = 6000
 
 export default function LoveNotes() {
-  const [notes, setNotes] = useState<Note[]>(fallback)
-  const [fromG, setFromG] = useState(false)
   const [canScroll, setCanScroll] = useState({ prev: false, next: false })
   const track = useRef<HTMLDivElement>(null)
   const paused = useRef(false)
-
-  useEffect(() => {
-    if (!googleReviewsEnabled) return
-    let live = true
-    fetchFiveStarReviews().then((list) => {
-      if (live && list.length) {
-        setNotes(fromGoogle(list))
-        setFromG(true)
-      }
-    })
-    return () => {
-      live = false
-    }
-  }, [])
 
   const updateArrows = useCallback(() => {
     const el = track.current
@@ -67,7 +28,7 @@ export default function LoveNotes() {
       el.removeEventListener('scroll', updateArrows)
       window.removeEventListener('resize', updateArrows)
     }
-  }, [notes, updateArrows])
+  }, [updateArrows])
 
   const step = useCallback((dir: 1 | -1) => {
     const el = track.current
@@ -116,52 +77,43 @@ export default function LoveNotes() {
             ref={track}
             role="region"
             aria-roledescription="carousel"
-            aria-label={fromG ? '5-star Google reviews' : 'Guest reviews'}
+            aria-label="Guest reviews"
             tabIndex={0}
-            className="-mx-4 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-4 pb-6 pt-8 [scrollbar-width:none] focus-visible:outline-none [&::-webkit-scrollbar]:hidden"
+            className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-6 overflow-x-auto scroll-smooth px-4 pb-6 pt-8 [scrollbar-width:none] focus-visible:outline-none [&::-webkit-scrollbar]:hidden"
           >
-            {notes.map((n) => (
+            {reviews.map((r, i) => (
               <figure
-                key={n.key}
+                key={i}
                 className="glass relative flex w-[85%] shrink-0 snap-start flex-col rounded-[2rem] p-8 sm:w-[60%] sm:p-9 lg:w-[calc((100%-3rem)/3)]"
               >
                 <Icon name="quote" filled className="absolute -top-5 left-8 h-12 w-12 text-rose-glaze" />
-                <div className="flex gap-0.5" aria-label="5 out of 5 stars">
-                  {Array.from({ length: 5 }).map((_, k) => (
-                    <Icon key={k} name="star" filled className="h-4 w-4 text-[#d9a84e]" />
-                  ))}
-                </div>
-                <blockquote className="mt-4 line-clamp-7 flex-1 font-display text-lg font-light leading-snug text-ink sm:text-xl">
-                  “{n.text}”
-                </blockquote>
-                <figcaption className="mt-6 flex items-center gap-3">
-                  {n.authorPhoto ? (
-                    <img
-                      src={n.authorPhoto}
-                      alt=""
-                      referrerPolicy="no-referrer"
-                      loading="lazy"
-                      className="h-11 w-11 rounded-full object-cover"
-                    />
-                  ) : (
-                    <span className="btn-jelly flex h-11 w-11 items-center justify-center rounded-full font-display text-lg">
-                      {n.author[0]}
-                    </span>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex gap-0.5" aria-label="5 out of 5 stars">
+                    {Array.from({ length: 5 }).map((_, k) => (
+                      <Icon key={k} name="star" filled className="h-4 w-4 text-[#d9a84e]" />
+                    ))}
+                  </div>
+                  {r.source === 'google' && (
+                    <a
+                      href={business.googleReviewsUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-[0.65rem] font-medium uppercase tracking-[0.2em] text-ink-soft hover:text-rose-deep"
+                    >
+                      Google review
+                    </a>
                   )}
+                </div>
+                <blockquote className="mt-4 line-clamp-8 font-display text-lg font-light leading-snug text-ink sm:text-xl">
+                  “{r.quote}”
+                </blockquote>
+                <figcaption className="mt-auto flex items-center gap-3 pt-6">
+                  <span className="btn-jelly flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-display text-lg">
+                    {r.name ? r.name[0] : <Icon name="star" filled className="h-4 w-4" />}
+                  </span>
                   <span className="min-w-0">
-                    {n.authorUrl ? (
-                      <a
-                        href={n.authorUrl}
-                        target="_blank"
-                        rel="noreferrer nofollow"
-                        className="block truncate font-medium text-ink hover:text-rose-deep"
-                      >
-                        {n.author}
-                      </a>
-                    ) : (
-                      <span className="block truncate font-medium text-ink">{n.author}</span>
-                    )}
-                    <span className="block text-xs uppercase tracking-[0.18em] text-ink-soft">{n.meta}</span>
+                    <span className="block truncate font-medium text-ink">{r.name ?? 'Bliss guest'}</span>
+                    <span className="block text-xs uppercase tracking-[0.18em] text-ink-soft">{r.service}</span>
                   </span>
                 </figcaption>
               </figure>
@@ -190,14 +142,6 @@ export default function LoveNotes() {
             </div>
           )}
 
-          {fromG && (
-            <p className="mt-4 text-center text-xs text-ink-soft">
-              5-star reviews from{' '}
-              <a href={business.googleReviewsUrl} target="_blank" rel="noreferrer" className="font-medium text-ink hover:text-rose-deep">
-                Google
-              </a>
-            </p>
-          )}
         </div>
 
         <div className="mt-12 flex flex-wrap justify-center gap-3">

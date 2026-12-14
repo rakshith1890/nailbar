@@ -94,7 +94,7 @@ export default function Gallery() {
                 </>
               )}
             </p>
-            <p className="text-xs uppercase tracking-[0.22em] text-ink-soft">Example looks · our own work coming soon</p>
+            <p className="text-xs uppercase tracking-[0.22em] text-ink-soft">Our own work first · plus looks to inspire you</p>
           </div>
 
           <ul key={filter} className="columns-2 gap-4 sm:gap-5 lg:columns-3 xl:columns-4">

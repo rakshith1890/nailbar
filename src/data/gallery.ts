@@ -1,6 +1,7 @@
-// Gallery — EXAMPLE photos from Unsplash (free under the Unsplash License) used as style inspiration
-// until the salon's own work is added. Replace `id` entries with real photos before launch
-// (put files in /public/photos and set `src`). Prices are the real Bliss menu starting prices.
+// Gallery — the salon's own photos (src/assets/gallery) come first, followed by EXAMPLE photos
+// from Unsplash (free under the Unsplash License) used as style inspiration. To add more real
+// photos, drop bliss-NN.jpg into src/assets/gallery and add an entry to `salonItems`.
+// Prices are the real Bliss menu starting prices.
 
 export interface GalleryStyle {
   id: string
@@ -29,7 +30,29 @@ export interface GalleryItem {
   src?: string
 }
 
-export const galleryItems: GalleryItem[] = [
+// The salon's own photos (src/assets/gallery), bundled and hashed by Vite.
+const ownPhotos = import.meta.glob('../assets/gallery/*.jpg', { eager: true, import: 'default' }) as Record<string, string>
+const own = (n: string) => ownPhotos[`../assets/gallery/bliss-${n}.jpg`]
+
+const salonItems: GalleryItem[] = ([
+  { id: 'bliss-01', style: 'art', alt: 'Festive French tips with plaid and snowflake accents', shape: 'tall' },
+  { id: 'bliss-02', style: 'art', alt: 'Glossy green nails with black-and-white swirl accents', shape: 'tall' },
+  { id: 'bliss-03', style: 'art', alt: 'Playful cartoon nail art with stripes and polka dots', shape: 'square' },
+  { id: 'bliss-04', style: 'french', alt: 'Navy French tips with sparkle on almond nails', shape: 'tall' },
+  { id: 'bliss-05', style: 'art', alt: 'Hand-painted flower and line art on nude nails', shape: 'tall' },
+  { id: 'bliss-06', style: 'french', alt: 'White French tips with little red hearts', shape: 'tall' },
+  { id: 'bliss-07', style: 'gel', alt: 'Bubblegum pink gel nails with a leopard accent', shape: 'tall' },
+  { id: 'bliss-08', style: 'gel', alt: 'Nude gel nails with white polka dots', shape: 'tall' },
+  { id: 'bliss-09', style: 'dip', alt: 'Soft pink nails with glitter and a black accent', shape: 'tall' },
+  { id: 'bliss-10', style: 'art', alt: 'Red, white and navy star nails with silver glitter', shape: 'tall' },
+  { id: 'bliss-11', style: 'gel', alt: 'Red nails with nude polka-dot accents', shape: 'tall' },
+  { id: 'bliss-12', style: 'art', alt: 'Fireworks and star nail art in red, white and blue', shape: 'tall' },
+  { id: 'bliss-13', style: 'ombre', alt: 'Nude nails with soft white swirl marbling', shape: 'tall' },
+  { id: 'bliss-14', style: 'art', alt: 'Bright mix-and-match nails with hearts and cow print', shape: 'tall' },
+  { id: 'bliss-15', style: 'french', alt: 'Hot pink French tips with heart accents', shape: 'tall' },
+] satisfies Omit<GalleryItem, 'src'>[]).map((item) => ({ ...item, src: own(item.id.slice(-2)) }))
+
+const inspirationItems: GalleryItem[] = [
   { id: 'photo-1604902396830-aca29e19b067', style: 'gel', alt: 'Soft pink almond nails on pink', shape: 'tall' },
   { id: 'photo-1762373349045-c2decd4ec3f3', style: 'french', alt: 'Classic French tips holding a daisy', shape: 'square' },
   { id: 'photo-1777287216954-2b4b22bb6bf2', style: 'art', alt: 'Metallic chrome and jewelled stiletto nails', shape: 'tall' },
@@ -59,6 +82,9 @@ export const galleryItems: GalleryItem[] = [
   { id: 'photo-1529982412356-901cc3a363cf', style: 'pedicure', alt: 'Matching mani and pedi', shape: 'square' },
   { id: 'photo-1572743686183-729b40b9230e', style: 'gel', alt: 'Nude manicure with rings', shape: 'square' },
 ]
+
+// The salon's own work first, then the inspiration photos.
+export const galleryItems: GalleryItem[] = [...salonItems, ...inspirationItems]
 
 const dims = { tall: [800, 1060], square: [800, 800], wide: [1000, 700] } as const
 

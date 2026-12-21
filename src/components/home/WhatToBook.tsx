@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { homeServices, waxingPhotoCredit } from '../../data/homeServices'
+import { homeServices } from '../../data/homeServices'
 import Container from '../ui/Container'
 import SectionHeading from '../ui/SectionHeading'
 
@@ -30,16 +30,6 @@ export default function WhatToBook() {
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-center text-xs text-ink-soft">
-          Waxing photo by{' '}
-          <a href={waxingPhotoCredit.source} target="_blank" rel="noreferrer" className="underline hover:text-rose-deep">
-            {waxingPhotoCredit.author}
-          </a>
-          , cropped and recolored,{' '}
-          <a href={waxingPhotoCredit.license} target="_blank" rel="noreferrer" className="underline hover:text-rose-deep">
-            CC BY 2.0
-          </a>
-        </p>
       </Container>
     </section>
   )

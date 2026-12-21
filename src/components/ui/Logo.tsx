@@ -14,13 +14,12 @@ export default function Logo({ className = '' }: { className?: string }) {
     <Link
       to="/"
       aria-label={`${branding.businessName} home`}
-      className={`group flex items-baseline gap-1.5 py-3 leading-none ${className}`}
+      className={`inline-flex flex-col items-center py-1.5 leading-none ${className}`}
     >
-      <span className="font-display text-[1.7rem] font-normal italic tracking-tight text-ink">
-        bliss
-      </span>
-      <span className="relative -top-0.5 whitespace-nowrap text-[0.62rem] font-medium uppercase tracking-[0.32em] text-rose-deep">
-        nail bar
+      <span className="font-display text-[2rem] leading-[0.95] tracking-tight text-ink">Bliss</span>
+      <span className="mt-1.5 flex items-center gap-1.5 whitespace-nowrap text-[0.56rem] font-medium uppercase text-rose-deep before:h-px before:w-3 before:bg-rose-glaze after:h-px after:w-3 after:bg-rose-glaze">
+        {/* the negative margin drops the spacing after the last letter, which would push it off centre */}
+        <span className="-mr-[0.3em] tracking-[0.3em]">Nail Bar</span>
       </span>
     </Link>
   )

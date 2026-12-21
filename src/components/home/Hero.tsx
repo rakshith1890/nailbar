@@ -34,11 +34,11 @@ export default function Hero() {
           />
 
           <p
-            className="word-rise mx-auto mt-6 max-w-md text-lg leading-relaxed text-ink-soft"
+            className="word-rise mx-auto mt-6 max-w-xl text-balance text-lg leading-relaxed text-ink-soft"
             style={{ ['--i' as string]: 7 }}
           >
-            Organic pedicures, glossy gel and dip, lashes and brows, and a cocktail on the
-            house while you relax.
+            Indulge in beautiful nails, luxurious spa pedicures and personalized beauty care. A little
+            pampering, a touch of elegance and a moment just for you.
           </p>
 
           <div className="word-rise mt-8 flex flex-wrap justify-center gap-3" style={{ ['--i' as string]: 8 }}>

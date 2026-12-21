@@ -185,13 +185,6 @@ export const reviews: Review[] = [
   },
   {
     quote:
-      "Did my pedicure, manicure and waxs.. I love my nails.... the only thing is that the person that did my pedicure didn't checked for ingrown until I told her... besides that I like the service, will be going back soon 😉 Update i went today with Sara for pedicure and Ann for nails, I loved both services, for sure they will be my to go place from now on",
-    service: 'Pedicure, manicure & waxing',
-    source: 'google',
-    url: 'https://maps.app.goo.gl/KHQLBTBLSicKv6tB8',
-  },
-  {
-    quote:
       'The whole experience was so relaxing. The massage chairs feel sooo good, everyone was nice, and the place is just beautiful! Highly recommend to everyone! EDIT: I still absolutely love this place!! Nicki did amazing on my nails! And Yen and Lucas are amazing as well! Lucas transformed my mothers broken toe nail! They’re all so good!',
     service: 'Callus removal, manicure & pedicure',
     source: 'google',

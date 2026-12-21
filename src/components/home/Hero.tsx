@@ -16,6 +16,8 @@ export default function Hero() {
       <div className="blob -left-24 -top-10 h-96 w-96 bg-ballet" />
       <div className="blob right-[-8rem] top-24 h-[28rem] w-[28rem] bg-lilac" style={{ animationDelay: '-5s' }} />
       <div className="blob bottom-0 left-1/3 h-72 w-72 bg-champagne/70" style={{ animationDelay: '-10s' }} />
+      {/* fades the glow out so it doesn't stop at a hard edge above the photo strip */}
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-porcelain" />
 
       <Container className="relative text-center">
         <div className="mx-auto max-w-4xl">

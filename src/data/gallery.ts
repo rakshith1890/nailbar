@@ -34,7 +34,7 @@ export interface GalleryItem {
 const ownPhotos = import.meta.glob('../assets/gallery/*.jpg', { eager: true, import: 'default' }) as Record<string, string>
 export const ownPhoto = (n: string) => ownPhotos[`../assets/gallery/bliss-${n}.jpg`]
 
-const salonItems: GalleryItem[] = ([
+export const salonItems: GalleryItem[] = ([
   { id: 'bliss-01', style: 'art', alt: 'Festive French tips with plaid and snowflake accents', shape: 'tall' },
   { id: 'bliss-02', style: 'art', alt: 'Glossy green nails with black-and-white swirl accents', shape: 'tall' },
   { id: 'bliss-03', style: 'art', alt: 'Playful cartoon nail art with stripes and polka dots', shape: 'square' },

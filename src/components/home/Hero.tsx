@@ -28,7 +28,7 @@ export default function Hero() {
 
           <AnimatedHeadline
             text="A little bliss in every"
-            accents={['color', 'shade', 'sparkle', 'sip']}
+            accents={['color', 'shade', 'sparkle', 'touch']}
             accentOnOwnLine
             className="mt-6 font-display text-[3.2rem] font-light leading-[0.98] tracking-tight text-ink sm:text-7xl lg:text-[5.6rem]"
           />

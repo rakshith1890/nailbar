@@ -8,10 +8,13 @@ export default function AnimatedHeadline({
   text,
   accents,
   className = '',
+  accentOnOwnLine = false,
 }: {
   text: string
   accents: string[]
   className?: string
+  /** For centred headlines: keeps the other words still when the accent word changes width. */
+  accentOnOwnLine?: boolean
 }) {
   const { item, index } = useRotating(accents, 2600)
   const words = text.split(' ')
@@ -23,6 +26,7 @@ export default function AnimatedHeadline({
             {w}&nbsp;
           </span>
         ))}
+        {accentOnOwnLine && <br />}
         <span className="word-rise" style={{ ['--i' as string]: words.length }}>
           <span
             key={index}

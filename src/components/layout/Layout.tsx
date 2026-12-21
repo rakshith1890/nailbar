@@ -11,7 +11,10 @@ export default function Layout() {
   useScrollReveal(pathname)
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    // Links such as /services#waxing open at that section; every other page opens at the top.
+    const target = document.getElementById(window.location.hash.slice(1))
+    if (target) target.scrollIntoView({ behavior: 'instant' })
+    else window.scrollTo(0, 0)
   }, [pathname])
 
   return (

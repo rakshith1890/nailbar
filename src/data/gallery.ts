@@ -32,7 +32,7 @@ export interface GalleryItem {
 
 // The salon's own photos (src/assets/gallery), bundled and hashed by Vite.
 const ownPhotos = import.meta.glob('../assets/gallery/*.jpg', { eager: true, import: 'default' }) as Record<string, string>
-const own = (n: string) => ownPhotos[`../assets/gallery/bliss-${n}.jpg`]
+export const ownPhoto = (n: string) => ownPhotos[`../assets/gallery/bliss-${n}.jpg`]
 
 const salonItems: GalleryItem[] = ([
   { id: 'bliss-01', style: 'art', alt: 'Festive French tips with plaid and snowflake accents', shape: 'tall' },
@@ -50,7 +50,7 @@ const salonItems: GalleryItem[] = ([
   { id: 'bliss-13', style: 'ombre', alt: 'Nude nails with soft white swirl marbling', shape: 'tall' },
   { id: 'bliss-14', style: 'art', alt: 'Bright mix-and-match nails with hearts and cow print', shape: 'tall' },
   { id: 'bliss-15', style: 'french', alt: 'Hot pink French tips with heart accents', shape: 'tall' },
-] satisfies Omit<GalleryItem, 'src'>[]).map((item) => ({ ...item, src: own(item.id.slice(-2)) }))
+] satisfies Omit<GalleryItem, 'src'>[]).map((item) => ({ ...item, src: ownPhoto(item.id.slice(-2)) }))
 
 const inspirationItems: GalleryItem[] = [
   { id: 'photo-1604902396830-aca29e19b067', style: 'gel', alt: 'Soft pink almond nails on pink', shape: 'tall' },

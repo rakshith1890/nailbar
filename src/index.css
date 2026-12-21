@@ -232,6 +232,13 @@ h1, h2, h3, h4, .font-display {
   to { transform: translateX(-50%); }
 }
 
+/* Guest photo strip: slides right by one copy (half the row), then starts over unnoticed */
+.photo-drift { animation: photo-drift 100s linear infinite; }
+@keyframes photo-drift {
+  from { transform: translate3d(-50%, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
 /* Reveal on scroll — only hidden when JS has confirmed it can reveal it again */
 .js-motion [data-reveal] {
   opacity: 0;
@@ -281,7 +288,7 @@ h1, h2, h3, h4, .font-display {
     transition-duration: 0.001ms !important;
   }
   .word-rise { opacity: 1; transform: none; filter: none; }
-  .marquee-track { animation: none; }
+  .marquee-track, .photo-drift { animation: none; }
   .gallery-in, .lightbox-in, .lightbox-img { opacity: 1; transform: none; }
   .js-motion [data-reveal] { opacity: 1; transform: none; }
   .js-motion [data-reveal="wipe"] > * { opacity: 1; clip-path: none; }

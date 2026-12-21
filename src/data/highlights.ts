@@ -1,30 +1,6 @@
 // Home-page picks from the real menu (docs/design-research.md §5). Prices are the owner's.
 import type { PhotoKey } from './photos'
 
-export const whatToBook = [
-  {
-    title: 'Nails',
-    note: 'gel · dip · acrylic',
-    from: 'from $20',
-    body: 'Classic and organic manicures, gel polish, dip powder, solar pink & white and full sets.',
-    tone: 'ballet',
-  },
-  {
-    title: 'Toes',
-    note: 'eight pedicures',
-    from: 'from $35',
-    body: 'From a quick Basic Pedicure to the 80-minute Serum Spa, with scents you get to pick.',
-    tone: 'lilac',
-  },
-  {
-    title: 'Lashes & brows',
-    note: 'and waxing',
-    from: 'from $10',
-    body: 'Eyelash full sets and refills, tints, brow shaping and head-to-toe waxing.',
-    tone: 'champagne',
-  },
-] as const
-
 export const signatures: {
   eyebrow: string
   title: string

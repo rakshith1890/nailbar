@@ -1,46 +1,125 @@
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { whatToBook } from '../../data/highlights'
+import { serviceStrip } from '../../data/serviceStrip'
+import { prefersReducedMotion } from '../../lib/motion'
 import Container from '../ui/Container'
 import SectionHeading from '../ui/SectionHeading'
 import Icon from '../ui/Icon'
 
-const toneCard = {
-  ballet: 'from-white to-blush',
-  lilac: 'from-white to-lilac',
-  champagne: 'from-white to-[#f6ead6]',
-} as const
+/** Auto-scroll speed in pixels per second. */
+const DRIFT_PX_PER_S = 45
+/** After a swipe on a phone, wait this long before drifting again. */
+const TOUCH_RESUME_MS = 2500
+/** The list is repeated so the loop never shows a gap, even on very wide screens. */
+const COPIES = [0, 1, 2]
 
 export default function WhatToBook() {
+  const track = useRef<HTMLDivElement>(null)
+  const paused = useRef(false)
+  const touchTimer = useRef<number | undefined>(undefined)
+
+  // Drifts right to left and steps back by exactly one copy of the list, which looks seamless.
+  // It is a real scroller, so visitors can also swipe it, and reduced motion leaves it still.
+  useEffect(() => {
+    if (prefersReducedMotion()) return
+    let frame = 0
+    let last = 0
+    let pos = -1
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick)
+      const el = track.current
+      const dt = last ? Math.min(now - last, 100) : 0
+      last = now
+      if (!el || paused.current) {
+        pos = -1
+        return
+      }
+      const [first, second] = [...el.children] as HTMLElement[]
+      const loop = second.offsetLeft - first.offsetLeft
+      if (pos < 0) pos = el.scrollLeft
+      pos = (pos + (DRIFT_PX_PER_S * dt) / 1000) % loop
+      el.scrollLeft = pos
+    }
+    frame = requestAnimationFrame(tick)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.clearTimeout(touchTimer.current)
+    }
+  }, [])
+
+  const pause = () => {
+    window.clearTimeout(touchTimer.current)
+    paused.current = true
+  }
+  const resume = () => {
+    paused.current = false
+  }
+  const resumeAfterTouch = () => {
+    window.clearTimeout(touchTimer.current)
+    touchTimer.current = window.setTimeout(resume, TOUCH_RESUME_MS)
+  }
+
   return (
-    <section className="py-20 md:py-28">
+    <section className="overflow-hidden py-20 md:py-28">
       <Container>
-        <SectionHeading eyebrow="What to book" title="Treat your" accent="hands, toes" after="& lashes." />
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
-          {whatToBook.map((c, i) => (
-            <Link
-              key={c.title}
-              to="/services"
-              data-reveal
-              style={{ ['--delay' as string]: `${i * 120}ms` }}
-              className={`group sheen relative flex min-h-72 flex-col justify-between overflow-hidden rounded-[2rem] border border-white bg-gradient-to-b p-7 shadow-[0_24px_50px_-30px_rgba(59,47,63,0.35)] transition-transform duration-500 hover:-translate-y-1.5 ${toneCard[c.tone]}`}
-            >
-              <div className="flex items-start justify-between">
-                <span className="font-display text-6xl font-light italic text-rose-glaze/70">0{i + 1}</span>
-                <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-medium text-ink">{c.from}</span>
-              </div>
-              <div>
-                <h3 className="font-display text-3xl font-normal text-ink">{c.title}</h3>
-                <p className="font-script text-2xl text-rose-deep">{c.note}</p>
-                <p className="mt-3 text-sm leading-relaxed text-ink-soft">{c.body}</p>
-                <span className="mt-5 inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ink">
-                  See the menu
-                  <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1.5" />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <SectionHeading
+          eyebrow="What to book"
+          title="Treat your"
+          accent="hands, toes"
+          after="& lashes."
+          note="pick a photo to see its menu"
+        />
       </Container>
+
+      <div
+        ref={track}
+        data-reveal
+        role="region"
+        aria-label="Our services"
+        onPointerEnter={(e) => e.pointerType === 'mouse' && pause()}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && resume()}
+        onFocus={pause}
+        onBlur={resume}
+        onTouchStart={pause}
+        onTouchEnd={resumeAfterTouch}
+        onTouchCancel={resumeAfterTouch}
+        className="relative mt-8 flex overflow-x-auto pb-10 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {COPIES.map((copy) => (
+          <ul key={copy} aria-hidden={copy > 0} className="flex shrink-0">
+            {serviceStrip.map((s) => (
+              <li key={s.id} className="pl-4 md:pl-6">
+                <Link
+                  to={`/services#${s.id}`}
+                  tabIndex={copy > 0 ? -1 : undefined}
+                  draggable={false}
+                  className="group sheen relative block aspect-[4/5] w-60 overflow-hidden rounded-[2rem] bg-blush shadow-[0_24px_50px_-30px_rgba(59,47,63,0.5)] transition-transform duration-500 hover:-translate-y-1.5 focus-visible:outline-3 focus-visible:outline-offset-4 focus-visible:outline-rose-deep sm:w-72"
+                >
+                  <img
+                    src={s.src}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    style={{ objectPosition: s.position }}
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <span className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-[1.4rem] bg-white/90 px-5 py-3 backdrop-blur">
+                    <span>
+                      <span className="block font-display text-2xl leading-tight text-ink">{s.name}</span>
+                      <span className="block text-xs text-rose-deep">{s.from}</span>
+                    </span>
+                    <Icon
+                      name="arrow"
+                      className="h-4 w-4 shrink-0 text-ink transition-transform duration-300 group-hover:translate-x-1"
+                    />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
     </section>
   )
 }

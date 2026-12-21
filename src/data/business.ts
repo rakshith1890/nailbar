@@ -92,24 +92,24 @@ export function openStatus(now = new Date()) {
 
 export const promises = [
   {
-    title: 'Pretty nails',
-    body: 'Experienced technicians who keep learning the newest techniques and trends.',
+    title: 'Beautiful Nails',
+    body: 'Experienced technicians and attention to detail.',
     icon: 'sparkle',
   },
   {
-    title: 'Healthy products',
-    body: 'Organic, non-toxic products, with no harsh chemicals on your skin or nails.',
-    icon: 'leaf',
-  },
-  {
-    title: 'Tasty drinks',
-    body: 'Complimentary cocktails, wine and soft drinks while you relax.',
-    icon: 'glass',
-  },
-  {
-    title: 'Sanitary space',
-    body: 'Disinfected daily, sterilised equipment and single-use items for every guest.',
+    title: 'Clean & Hygienic',
+    body: 'Your comfort and hygiene are our priorities.',
     icon: 'shield',
+  },
+  {
+    title: 'Personalized Care',
+    body: 'Friendly service tailored to your preferences.',
+    icon: 'heart',
+  },
+  {
+    title: 'Relaxing Experience',
+    body: 'A welcoming space to unwind and feel pampered.',
+    icon: 'flower',
   },
 ] as const
 

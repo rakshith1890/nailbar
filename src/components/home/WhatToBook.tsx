@@ -23,7 +23,7 @@ export default function WhatToBook() {
                   decoding="async"
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <span className="absolute inset-x-0 bottom-0 bg-white/85 py-3 text-center font-display text-xl text-ink backdrop-blur md:py-4 md:text-2xl">
+                <span className="absolute inset-x-0 bottom-0 bg-white/85 py-3 text-center font-display text-base text-ink sm:text-xl backdrop-blur md:py-4 md:text-2xl">
                   {s.name}
                 </span>
               </Link>

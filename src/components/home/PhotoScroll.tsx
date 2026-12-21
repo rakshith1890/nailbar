@@ -1,56 +1,47 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { salonItems } from '../../data/gallery'
 import { prefersReducedMotion } from '../../lib/motion'
 
-/** Auto-scroll speed in pixels per second. */
-const DRIFT_PX_PER_S = 45
 /** After a swipe on a phone, wait this long before drifting again. */
 const TOUCH_RESUME_MS = 2500
-/** The photos are shown twice so the loop never shows a gap. */
-const COPIES = [0, 1]
+/** Two copies set how far visitors can scroll; the third hangs off the end to cover the slide. */
+const COPIES = [0, 1, 2]
 
-/** Guests' nails from the salon's own gallery, scrolling in a continuous loop. */
+/**
+ * Guests' nails from the salon's own gallery, gliding left to right (the reviews go the other way).
+ * The glide is a CSS transform (.photo-drift), because moving the scroll position rounds to whole
+ * pixels and looks shaky. The strip around it is a real scroller, so visitors can also swipe it or
+ * use the arrow keys, and reduced motion leaves it still.
+ */
 export default function PhotoScroll() {
   const track = useRef<HTMLDivElement>(null)
-  const paused = useRef(false)
+  const row = useRef<HTMLDivElement>(null)
   const touchTimer = useRef<number | undefined>(undefined)
+  const [paused, setPaused] = useState(false)
 
-  // Drifts left to right (the reviews go the other way) and jumps ahead by exactly one copy of the
-  // photos when it reaches the start, which looks seamless. It is a real scroller, so visitors can
-  // also swipe it or use the arrow keys, and reduced motion leaves it still.
+  // Moving the scroller by exactly one copy looks the same, so keep it clear of both ends.
+  const recentre = () => {
+    const el = track.current
+    if (!el || !row.current || prefersReducedMotion()) return
+    const loop = row.current.offsetWidth / 2
+    const middle = (el.scrollWidth - el.clientWidth) / 2
+    if (Math.abs(el.scrollLeft - middle) > loop / 2) {
+      el.scrollLeft += el.scrollLeft < middle ? loop : -loop
+    }
+  }
+
   useEffect(() => {
-    if (prefersReducedMotion()) return
-    let frame = 0
-    let last = 0
-    let pos = -1
-    const tick = (now: number) => {
-      frame = requestAnimationFrame(tick)
-      const el = track.current
-      const dt = last ? Math.min(now - last, 100) : 0
-      last = now
-      if (!el || paused.current) {
-        pos = -1
-        return
-      }
-      const [first, second] = [...el.children] as HTMLElement[]
-      const loop = second.offsetLeft - first.offsetLeft
-      if (pos < 0) pos = el.scrollLeft
-      pos = (pos - (DRIFT_PX_PER_S * dt) / 1000 + loop) % loop
-      el.scrollLeft = pos
-    }
-    frame = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(frame)
-      window.clearTimeout(touchTimer.current)
-    }
+    recentre()
+    return () => window.clearTimeout(touchTimer.current)
   }, [])
 
   const pause = () => {
     window.clearTimeout(touchTimer.current)
-    paused.current = true
+    setPaused(true)
   }
   const resume = () => {
-    paused.current = false
+    recentre()
+    setPaused(false)
   }
   const resumeAfterTouch = () => {
     window.clearTimeout(touchTimer.current)
@@ -69,27 +60,32 @@ export default function PhotoScroll() {
       onTouchStart={pause}
       onTouchEnd={resumeAfterTouch}
       onTouchCancel={resumeAfterTouch}
-      className="relative flex overflow-x-auto pb-16 pt-2 [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rose-deep [&::-webkit-scrollbar]:hidden"
+      className="relative overflow-x-auto [scrollbar-width:none] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-rose-deep [&::-webkit-scrollbar]:hidden"
     >
-      {COPIES.map((copy) => (
-        <ul key={copy} aria-hidden={copy > 0} className="flex shrink-0">
-          {salonItems.map((photo) => (
-            <li key={photo.id} className="pl-4 md:pl-6">
-              <div className="aspect-[4/5] w-60 overflow-hidden rounded-[2rem] bg-blush shadow-[0_24px_50px_-30px_rgba(59,47,63,0.5)] sm:w-72">
-                <img
-                  src={photo.src}
-                  alt={photo.alt}
-                  loading="lazy"
-                  decoding="async"
-                  draggable={false}
-                  // square photos lose their sides here; keep the right, where the salon's logo sits
-                  className={`h-full w-full object-cover ${photo.shape === 'square' ? 'object-right' : ''}`}
-                />
-              </div>
-            </li>
+      {/* clipped, so the sliding row never changes how far the strip can scroll */}
+      <div className="w-max overflow-clip pb-16 pt-2">
+        <div ref={row} className="photo-drift relative flex w-max" style={{ animationPlayState: paused ? 'paused' : 'running' }}>
+          {COPIES.map((copy) => (
+            <ul key={copy} aria-hidden={copy > 0} className={`flex shrink-0 ${copy === 2 ? 'absolute left-full top-0' : ''}`}>
+              {salonItems.map((photo) => (
+                <li key={photo.id} className="pl-4 md:pl-6">
+                  <div className="aspect-[4/5] w-60 overflow-hidden rounded-[2rem] bg-blush shadow-[0_24px_50px_-30px_rgba(59,47,63,0.5)] sm:w-72">
+                    <img
+                      src={photo.src}
+                      alt={photo.alt}
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                      // square photos lose their sides here; keep the right, where the salon's logo sits
+                      className={`h-full w-full object-cover ${photo.shape === 'square' ? 'object-right' : ''}`}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
           ))}
-        </ul>
-      ))}
+        </div>
+      </div>
     </section>
   )
 }

@@ -10,11 +10,17 @@ export interface PickedService {
   time?: string
 }
 
-/** Every bookable service on the real menu, keyed "category:name". */
+/** Highest starting price first; add-ons ("+$5") go last because they can't be booked on their own. */
+function byPriceHighToLow(a: MenuItem, b: MenuItem) {
+  const addOn = (i: MenuItem) => Number(i.price.startsWith('+'))
+  return addOn(a) - addOn(b) || (firstAmount(b.price) ?? 0) - (firstAmount(a.price) ?? 0)
+}
+
+/** Every bookable service on the real menu, keyed "category:name", dearest first in each category. */
 export const bookable: { id: string; tab: string; items: PickedService[] }[] = menu.map((c) => ({
   id: c.id,
   tab: c.tab,
-  items: c.items.map((i: MenuItem) => ({
+  items: [...c.items].sort(byPriceHighToLow).map((i) => ({
     key: `${c.id}:${i.name}`,
     category: c.tab,
     name: i.name,

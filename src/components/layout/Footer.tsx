@@ -36,7 +36,7 @@ export default function Footer() {
             <div>
               <h2 className="text-[0.7rem] font-medium uppercase tracking-[0.24em] text-rose-deep">Visit</h2>
               <a
-                href={business.googleReviewsUrl}
+                href={business.googleMapsUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="mt-1 block py-2 text-ink hover:text-rose-deep"
@@ -79,7 +79,7 @@ export default function Footer() {
             <Link to="/services" className="inline-block py-3 hover:text-rose-deep">Menu</Link>
             <Link to="/gallery" className="inline-block py-3 hover:text-rose-deep">Gallery</Link>
             <Link to="/about" className="inline-block py-3 hover:text-rose-deep">About</Link>
-            <a href={business.googleReviewsUrl} target="_blank" rel="noreferrer" className="inline-block py-3 hover:text-rose-deep">Google</a>
+            <a href={business.googleMapsUrl} target="_blank" rel="noreferrer" className="inline-block py-3 hover:text-rose-deep">Google</a>
             <a href={business.yelpUrl} target="_blank" rel="noreferrer" className="inline-block py-3 hover:text-rose-deep">Yelp</a>
             <Link to="/admin/login" className="inline-block py-3 hover:text-rose-deep">Staff</Link>
           </nav>

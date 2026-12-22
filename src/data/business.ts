@@ -11,8 +11,10 @@ export const business = {
   email: 'blissnailbarkaufman@gmail.com',
   // Google Place ID for Bliss Nail Bar, 380 E US-175 Ste 100 (from Google's Place ID Finder).
   googlePlaceId: 'ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
-  /** The salon's own Google listing, where people read reviews. */
-  googleReviewsUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
+  /** The salon's Google Maps page: map, address and hours. */
+  googleMapsUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
+  /** Opens the salon's list of Google reviews directly. */
+  googleReviewsUrl: 'https://search.google.com/local/reviews?placeid=ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
   /** Opens Google's "write a review" box for the salon directly. */
   googleWriteReviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
   yelpUrl: 'https://www.yelp.com/biz/bliss-nail-bar-kaufman',
@@ -92,24 +94,24 @@ export function openStatus(now = new Date()) {
 
 export const promises = [
   {
-    title: 'Pretty nails',
-    body: 'Experienced technicians who keep learning the newest techniques and trends.',
+    title: 'Beautiful Nails',
+    body: 'Experienced technicians and attention to detail.',
     icon: 'sparkle',
   },
   {
-    title: 'Healthy products',
-    body: 'Organic, non-toxic products, with no harsh chemicals on your skin or nails.',
-    icon: 'leaf',
-  },
-  {
-    title: 'Tasty drinks',
-    body: 'Complimentary cocktails, wine and soft drinks while you relax.',
-    icon: 'glass',
-  },
-  {
-    title: 'Sanitary space',
-    body: 'Disinfected daily, sterilised equipment and single-use items for every guest.',
+    title: 'Clean & Hygienic',
+    body: 'Your comfort and hygiene are our priorities.',
     icon: 'shield',
+  },
+  {
+    title: 'Personalized Care',
+    body: 'Friendly service tailored to your preferences.',
+    icon: 'heart',
+  },
+  {
+    title: 'Relaxing Experience',
+    body: 'A welcoming space to unwind and feel pampered.',
+    icon: 'flower',
   },
 ] as const
 
@@ -182,13 +184,6 @@ export const reviews: Review[] = [
     service: 'Nail art',
     source: 'google',
     url: 'https://maps.app.goo.gl/kF1FCXTxxXfgp3YB6',
-  },
-  {
-    quote:
-      "Did my pedicure, manicure and waxs.. I love my nails.... the only thing is that the person that did my pedicure didn't checked for ingrown until I told her... besides that I like the service, will be going back soon 😉 Update i went today with Sara for pedicure and Ann for nails, I loved both services, for sure they will be my to go place from now on",
-    service: 'Pedicure, manicure & waxing',
-    source: 'google',
-    url: 'https://maps.app.goo.gl/KHQLBTBLSicKv6tB8',
   },
   {
     quote:

@@ -95,6 +95,9 @@ export default function LoveNotes() {
       }
       pos = Math.min(max, pos + (DRIFT_PX_PER_S * dt) / 1000)
       el.scrollLeft = pos
+      // Browsers round scroll positions to whole pixels, which makes a slow drift look shaky, so the
+      // cards make up the missing fraction themselves.
+      el.style.setProperty('--drift', `${(el.scrollLeft - pos).toFixed(3)}px`)
     }
     frame = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(frame)
@@ -149,7 +152,7 @@ export default function LoveNotes() {
             {reviews.map((r, i) => (
               <figure
                 key={i}
-                className={`glass group relative flex w-[85%] shrink-0 snap-start flex-col rounded-[2rem] p-8 transition-shadow sm:w-[60%] sm:p-9 lg:w-[calc((100%-3rem)/3)] ${
+                className={`glass group relative flex w-[85%] translate-x-[var(--drift,0px)] shrink-0 snap-start flex-col rounded-[2rem] p-8 transition-shadow sm:w-[60%] sm:p-9 lg:w-[calc((100%-3rem)/3)] ${
                   r.url ? 'hover:bg-white/80 hover:shadow-[0_24px_50px_-24px_rgba(181,83,107,0.45)]' : ''
                 }`}
               >

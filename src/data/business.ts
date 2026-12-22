@@ -11,8 +11,10 @@ export const business = {
   email: 'blissnailbarkaufman@gmail.com',
   // Google Place ID for Bliss Nail Bar, 380 E US-175 Ste 100 (from Google's Place ID Finder).
   googlePlaceId: 'ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
-  /** The salon's own Google listing, where people read reviews. */
-  googleReviewsUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
+  /** The salon's Google Maps page: map, address and hours. */
+  googleMapsUrl: 'https://www.google.com/maps/place/?q=place_id:ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
+  /** Opens the salon's list of Google reviews directly. */
+  googleReviewsUrl: 'https://search.google.com/local/reviews?placeid=ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
   /** Opens Google's "write a review" box for the salon directly. */
   googleWriteReviewUrl: 'https://search.google.com/local/writereview?placeid=ChIJRYG9ycxJSYYR-WeKQwPyPKQ',
   yelpUrl: 'https://www.yelp.com/biz/bliss-nail-bar-kaufman',

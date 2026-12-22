@@ -1,9 +1,10 @@
-// About page copy, built only from the current Bliss "About Us" page, the real menu and real reviews.
+// About page copy, built only from the current Bliss "About Us" page, the real menu and real reviews,
+// plus wording the owner supplied (the intro).
 // Do not add years in business, owner names or awards until the owner supplies them.
 import type { PhotoKey } from './photos'
 
 export const aboutIntro =
-  'There are many places to get your nails done in Kaufman. At Bliss, we are all for your happiness: a place to unwind and escape the hustle and bustle of life.'
+  "Our spacious and inviting salon is thoughtfully designed for your comfort, whether you're enjoying a quiet moment of self-care, a mother-daughter outing or a special celebration with friends and family."
 
 export const story: { eyebrow: string; title: string; accent: string; body: string; note: string; photo: PhotoKey }[] = [
   {

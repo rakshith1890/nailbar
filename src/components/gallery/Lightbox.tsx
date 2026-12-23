@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { useBranding } from '../../context/BrandingContext'
 import { telHref } from '../../data/business'
-import { gallerySrc, styleById, type GalleryItem } from '../../data/gallery'
+import { styleById, type GalleryItem } from '../../data/gallery'
 import { ButtonA } from '../ui/Button'
 import Icon from '../ui/Icon'
 
@@ -50,7 +50,7 @@ export default function Lightbox({
     for (const n of [index - 1, index + 1]) {
       const it = items[(n + items.length) % items.length]
       const img = new Image()
-      img.src = gallerySrc(it, 1.4)
+      img.src = it.src
     }
   }, [index, items])
 
@@ -87,7 +87,7 @@ export default function Lightbox({
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 sm:px-20">
         <img
           key={item.id}
-          src={gallerySrc(item, 1.4)}
+          src={item.src}
           alt={item.alt}
           onClick={(e) => e.stopPropagation()}
           className="lightbox-img max-h-full max-w-full rounded-[1.5rem] object-contain shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)]"

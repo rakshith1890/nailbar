@@ -1,5 +1,6 @@
-// The full Bliss Nail Bar menu, copied from the current site with typos fixed
-// (docs/design-research.md §5). Prices and times are the owner's — never invent or round them.
+// The full Bliss Nail Bar menu, matched to the salon's printed menu (December 2026, NB-24).
+// Prices and times are the owner's — never invent or round them. The printed menu's health
+// claims about CBD and gold are left out on purpose.
 import type { PhotoKey } from './photos'
 
 export interface MenuItem {
@@ -46,27 +47,34 @@ export const menu: MenuCategory[] = [
         time: '40 min',
         desc: 'Everything in the Bliss Pedicure, plus a special-scent exfoliating scrub, a mask wrapped in a hot towel, paraffin, hot stone massage, hot towel clean and regular polish.',
         choices: ['Pomegranate', 'Lemongrass & Ginger', 'Chanel No. 5', 'Gardenia'],
+        extras: ['Collagen socks +$10', 'Jelly +$10'],
       },
       {
         name: 'Bliss Pedicure',
         price: '$42',
         time: '30 min',
-        desc: 'The Basic Pedicure plus our signature callus treatment, a spearmint mask with hot towel wrap, hot stone massage and regular polish.',
+        desc: 'The Classic Pedicure plus our signature callus treatment, a spearmint mask with hot towel wrap, hot stone massage and regular polish.',
         extras: ['Paraffin +$5', 'Collagen socks +$10', 'Jelly +$10'],
       },
       {
-        name: 'Basic Pedicure',
+        name: 'Classic Pedicure',
         price: '$35',
         time: '20 min',
         desc: 'Salt-bath soak, pumice scrub, cuticle care, trim and shape, lotion foot and calf massage, hot towel and regular polish. No callus removal.',
         extras: ['Hot stone +$5', 'Paraffin +$5', 'Callus removal +$5', 'Collagen socks +$10', 'Jelly +$10'],
       },
       {
+        name: 'Golden Mystique Pedicure',
+        price: '$95',
+        time: '85 min',
+        desc: 'Aromatic jelly crystals with a gold powder soak and scrub, cuticle and heel treatment, gold-infused mask, paraffin, and a foot and leg massage with hot rocks and CBD candle oil. Finished with collagen socks and your choice of polish.',
+      },
+      {
         name: 'Serum Spa Pedicure',
         price: '$85',
         time: '80 min',
         desc: 'Mineral foot bath, refining skin polish, clarifying earth mask, paraffin, soothing cream with hot rock massage, skin serum, perfecting cream and collagen socks.',
-        choices: ['Moisture · hydrating', 'Detox · deep pore cleanse', 'Slim · firming'],
+        choices: ['Moisture · hydrating', 'Detox · deep pore cleanse', 'Slim · firming', 'Hemp seed candle massage oil'],
       },
       {
         name: 'Jelly Spa Pedicure',
@@ -74,6 +82,12 @@ export const menu: MenuCategory[] = [
         time: '70 min',
         desc: 'Salt soak, sugar scrub, mud mask, callus gel, paraffin, massage cream, lotion and collagen socks.',
         choices: ['Aloe Vera', 'Lavender', 'Cherry Blossom', 'Jasmine'],
+      },
+      {
+        name: 'CBD Pedicure',
+        price: '$70',
+        desc: 'A fragrant “volcano eruption” foot soak, with a mask and lotion made with CBD oil, plus collagen to moisturize dry skin.',
+        choices: ['Havana Secrets · coconut', 'Hot Lava', 'Beach Paradise'],
       },
       {
         name: 'Cosmo Spa Pedicure',
@@ -86,8 +100,8 @@ export const menu: MenuCategory[] = [
         name: 'Organic Pedicure',
         price: '$57',
         time: '50 min',
-        desc: 'Our Signature Aroma Pedicure with all-organic, non-toxic, fresh products like olive oil, cucumber and fresh-ground coffee.',
-        choices: ['Olive Sensation', 'Chocolate', 'Lemon Quench', 'Cucumber Fresh', 'Coco Colada'],
+        desc: 'Our Signature Aroma Pedicure with all-organic, non-toxic, fresh products like olive oil, lemon, cucumber and fresh-ground coffee.',
+        choices: ['Olive Sensation', 'Chocolate Love', 'Lemon Quench', 'Cucumber Fresh', 'Coco Colada'],
         extras: ['Collagen socks +$10', 'Jelly +$10'],
       },
       {
@@ -112,14 +126,14 @@ export const menu: MenuCategory[] = [
       {
         name: 'Organic Manicure',
         price: '$45',
-        desc: 'A deluxe manicure with an organic, non-toxic scrub, mask and paraffin.',
-        choices: ['Olive Sensation', 'Chocolate', 'Cucumber Fresh', 'Lemon Quench', 'Coco Colada'],
+        desc: 'Everything in the Signature Aroma Manicure, with an all-organic, non-toxic scrub, mask and paraffin.',
+        choices: ['Olive Sensation', 'Chocolate Love', 'Cucumber Fresh', 'Lemon Quench', 'Coco Colada'],
         extras: ['Collagen gloves +$5'],
       },
       {
         name: 'Signature Aroma Manicure',
         price: '$35',
-        desc: 'The Basic Manicure plus a scented mask, paraffin, hand, arm and shoulder massage, hot towel and regular polish.',
+        desc: 'The Basic Manicure plus a scented scrub and mask, paraffin, hand, arm and shoulder massage, hot towel and regular polish.',
         choices: ['Pomegranate', 'Gardenia', 'Lemongrass & Ginger', 'Chanel No. 5'],
         extras: ['Collagen gloves +$5'],
       },
@@ -146,18 +160,17 @@ export const menu: MenuCategory[] = [
     layout: 'list',
     items: [
       { name: 'Acrylic full set', price: '$40' },
-      { name: 'Acrylic full set with gel', price: '$60' },
+      { name: 'Acrylic full set white tips', price: '$42' },
       { name: 'Acrylic fill', price: '$30' },
       { name: 'Solar pink & white full set', price: '$55' },
       { name: 'Solar pink & white fill', price: '$50' },
-      { name: 'Solar pink fill', price: '$40' },
+      { name: 'Solar pink & white, pink fill only', price: '$40' },
       { name: 'Solar color full set', price: '$50' },
-      { name: 'Solar color fill', price: '$40' },
-      { name: 'Solar color tip full set', price: '$50' },
-      { name: 'Solar color tip fill', price: '$45' },
-      { name: 'Acrylic with gel full set', price: '$55' },
-      { name: 'Acrylic with gel fill', price: '$45' },
-      { name: 'Full set white tips', price: '$42' },
+      { name: 'Solar color fill', price: '$45' },
+      { name: 'Solar color tip full set', price: '$55' },
+      { name: 'Solar color tip fill', price: '$50' },
+      { name: 'Acrylic with gel full set', price: '$60' },
+      { name: 'Acrylic with gel fill', price: '$50' },
     ],
   },
   {
@@ -171,8 +184,9 @@ export const menu: MenuCategory[] = [
     photo: 'dip',
     layout: 'list',
     items: [
-      { name: 'Dip on natural nails or acrylics', price: '$40' },
+      { name: 'Dip on natural nails or acrylics', price: '$41' },
       { name: 'Dip French', price: '$50' },
+      { name: 'Dip color tip', price: '$55' },
       { name: 'Ombre', price: '$55+' },
       { name: 'Marble', price: '$55+' },
       { name: 'Add tips', price: '+$5' },
@@ -262,12 +276,13 @@ export const menu: MenuCategory[] = [
     items: [
       { name: 'Classic manicure', price: '$14' },
       { name: 'Classic pedicure', price: '$20' },
-      { name: 'Deluxe manicure', price: '$23' },
-      { name: 'Deluxe pedicure', price: '$38' },
+      { name: 'Signature Aroma manicure', price: '$23' },
+      { name: 'Signature Aroma pedicure', price: '$38' },
       { name: 'Gel manicure', price: '$30' },
       { name: 'Gel pedicure', price: '$38' },
       { name: 'Gel colour change', price: '$18' },
       { name: 'Colour change · nails / toes', price: '$6 / $6' },
     ],
+    footnote: 'Collagen gloves, collagen socks and jelly are extra.',
   },
 ]

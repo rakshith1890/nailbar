@@ -1,6 +1,6 @@
 // Gallery — the salon's own photos (src/assets/gallery) come first, followed by EXAMPLE photos
 // saved in src/images (see images.ts) used as style inspiration. To add more real
-// photos, drop bliss-NN.jpg into src/assets/gallery and add an entry to `salonItems`.
+// photos, save name.webp in src/images and add an entry to `namedItems`.
 // Prices are the real Bliss menu starting prices.
 
 import { image } from './images'
@@ -36,7 +36,19 @@ export interface GalleryItem {
 const ownPhotos = import.meta.glob('../assets/gallery/*.jpg', { eager: true, import: 'default' }) as Record<string, string>
 export const ownPhoto = (n: string) => ownPhotos[`../assets/gallery/bliss-${n}.jpg`]
 
-export const salonItems: GalleryItem[] = ([
+// More of the salon's own photos, saved by name in src/images (see images.ts).
+const namedItems: GalleryItem[] = ([
+  { id: 'autumn-gold-1', style: 'art', alt: 'Autumn stiletto nails with gold foil and leopard accents', shape: 'wide' },
+  { id: 'autumn-gold-2', style: 'art', alt: 'Autumn nails in plum, orange and gold foil', shape: 'wide' },
+  { id: 'cartoon', style: 'art', alt: 'Pink nails with cartoon shapes, stars and red tips', shape: 'wide' },
+  { id: 'halloween', style: 'art', alt: 'Orange Halloween nails with flames, bats and spiderwebs', shape: 'wide' },
+  { id: 'orange-flames', style: 'art', alt: 'Bright orange almond nails with black flame accents', shape: 'tall' },
+  { id: 'black-flames', style: 'art', alt: 'Long black nails with flame accents and red gems', shape: 'square' },
+  { id: 'french-tips-1', style: 'french', alt: 'White French tips resting on cream flowers', shape: 'square' },
+  { id: 'french-tips-2', style: 'french', alt: 'Classic white French tips on almond nails', shape: 'square' },
+] satisfies Omit<GalleryItem, 'src'>[]).map((item) => ({ ...item, src: image(item.id) }))
+
+const numberedItems: GalleryItem[] = ([
   { id: 'bliss-01', style: 'art', alt: 'Festive French tips with plaid and snowflake accents', shape: 'tall' },
   { id: 'bliss-02', style: 'art', alt: 'Glossy green nails with black-and-white swirl accents', shape: 'tall' },
   { id: 'bliss-03', style: 'art', alt: 'Playful cartoon nail art with stripes and polka dots', shape: 'square' },
@@ -52,15 +64,9 @@ export const salonItems: GalleryItem[] = ([
   { id: 'bliss-13', style: 'ombre', alt: 'Nude nails with soft white swirl marbling', shape: 'tall' },
   { id: 'bliss-14', style: 'art', alt: 'Bright mix-and-match nails with hearts and cow print', shape: 'tall' },
   { id: 'bliss-15', style: 'french', alt: 'Hot pink French tips with heart accents', shape: 'tall' },
-  { id: 'bliss-16', style: 'art', alt: 'Autumn stiletto nails with gold foil and leopard accents', shape: 'tall' },
-  { id: 'bliss-17', style: 'art', alt: 'Autumn nails in plum, orange and gold foil', shape: 'wide' },
-  { id: 'bliss-18', style: 'art', alt: 'Pink nails with cartoon shapes, stars and red tips', shape: 'wide' },
-  { id: 'bliss-19', style: 'art', alt: 'Orange Halloween nails with flames, bats and spiderwebs', shape: 'wide' },
-  { id: 'bliss-20', style: 'art', alt: 'Bright orange almond nails with black flame accents', shape: 'tall' },
-  { id: 'bliss-21', style: 'art', alt: 'Long black nails with flame accents and red gems', shape: 'tall' },
-  { id: 'bliss-22', style: 'french', alt: 'White French tips resting on cream flowers', shape: 'tall' },
-  { id: 'bliss-23', style: 'french', alt: 'Classic white French tips on almond nails', shape: 'tall' },
 ] satisfies Omit<GalleryItem, 'src'>[]).map((item) => ({ ...item, src: ownPhoto(item.id.slice(-2)) }))
+
+export const salonItems: GalleryItem[] = [...numberedItems, ...namedItems]
 
 const inspirationItems: GalleryItem[] = ([
   { id: 'pink-manicure', style: 'gel', alt: 'Soft pink almond nails on pink', shape: 'tall' },

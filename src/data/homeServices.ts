@@ -9,7 +9,6 @@ export const homeServices = [
   { name: 'Spa Pedicures', to: '/services#pedicure', src: image('service-pedicure') },
   // Unsplash photo-1677091508089-2958f18244fe, turned upright, cropped and brightened
   { name: 'Waxing', to: '/services#waxing', src: waxingPhoto },
-  // Facials aren't on the menu yet, so there is no section to open.
-  { name: 'Facial', to: '/contact', src: image('service-facial') },
+  { name: 'Facial', to: '/services#facial', src: image('service-facial') },
   { name: 'Eyelashes', to: '/services#lashes', src: image('lash-extensions') },
 ]

@@ -14,6 +14,7 @@ export type PhotoKey =
   | 'manicure'
   | 'enhancements'
   | 'dip'
+  | 'facial'
   | 'lashes'
   | 'chrome'
   | 'ombre'
@@ -31,6 +32,7 @@ export const photos: Record<PhotoKey, { src: string | null; alt: string; tone: T
   manicure: { src: image('glossy-pink-manicure'), alt: 'Glossy pink manicure', tone: 'ballet' },
   enhancements: { src: image('almond-nails-flower'), alt: 'Long almond nails holding a flower', tone: 'champagne' },
   dip: { src: image('nude-dip'), alt: 'Shimmering nude dip nails', tone: 'lilac' },
+  facial: { src: image('service-facial'), alt: 'Face mask being brushed on during a facial', tone: 'champagne' },
   lashes: { src: image('lash-extensions'), alt: 'Eyelash extensions being applied', tone: 'lilac' },
   chrome: { src: image('chrome-nails'), alt: 'Metallic chrome nail art', tone: 'lilac' },
   ombre: { src: image('nude-pink-ombre'), alt: 'Soft ombre nails', tone: 'ballet' },

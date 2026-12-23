@@ -46,6 +46,23 @@ const namedItems: GalleryItem[] = ([
   { id: 'black-flames', style: 'art', alt: 'Long black nails with flame accents and red gems', shape: 'square' },
   { id: 'french-tips-1', style: 'french', alt: 'White French tips resting on cream flowers', shape: 'square' },
   { id: 'french-tips-2', style: 'french', alt: 'Classic white French tips on almond nails', shape: 'square' },
+  { id: 'christmas-holly-1', style: 'art', alt: 'Red Christmas nails with snowflakes, holly and a gift bow', shape: 'tall' },
+  { id: 'french-bows-1', style: 'french', alt: 'White and pink glitter French tips with 3D white bows', shape: 'tall' },
+  { id: 'green-shimmer-1', style: 'art', alt: 'Deep green shimmer nails on both hands', shape: 'wide' },
+  { id: 'candy-stripes-1', style: 'art', alt: 'Red and pink nails with candy cane stripes', shape: 'tall' },
+  { id: 'pink-gold-swirls-1', style: 'art', alt: 'Pink almond nails with hand-painted gold swirls', shape: 'wide' },
+  { id: 'snowflake-dots-1', style: 'art', alt: 'White nails with pink polka dots and a snowflake accent', shape: 'tall' },
+  { id: 'christmas-holly-2', style: 'art', alt: 'Christmas nails with snowflakes, holly and gift wrap designs', shape: 'tall' },
+  { id: 'french-bows-2', style: 'french', alt: 'Pointed French tips in white and pink glitter with white bows', shape: 'wide' },
+  { id: 'green-shimmer-2', style: 'art', alt: 'Dark green shimmer almond nails', shape: 'wide' },
+  { id: 'snowflake-dots-2', style: 'art', alt: 'Pink polka dots and snowflake French tips on short square nails', shape: 'wide' },
+  { id: 'christmas-holly-3', style: 'art', alt: 'Red snowflake nails with holly and berry accents', shape: 'tall' },
+  { id: 'pink-gold-swirls-2', style: 'art', alt: 'Pink tips with raised gold line art', shape: 'wide' },
+  { id: 'candy-stripes-2', style: 'art', alt: 'Short red and pink nails with striped accents', shape: 'wide' },
+  { id: 'french-bows-3', style: 'french', alt: 'Side-swept French tips with pink glitter and white bows', shape: 'tall' },
+  { id: 'christmas-holly-4', style: 'art', alt: 'Snowflake, holly and ribbon Christmas nail art on both hands', shape: 'tall' },
+  { id: 'snowflake-dots-3', style: 'art', alt: 'Pink polka dot and snowflake nails on both hands', shape: 'wide' },
+  { id: 'french-bows-4', style: 'french', alt: 'White bow accents on glitter-edged French tips', shape: 'tall' },
 ] satisfies Omit<GalleryItem, 'src'>[]).map((item) => ({ ...item, src: image(item.id) }))
 
 const numberedItems: GalleryItem[] = ([

@@ -233,7 +233,7 @@ h1, h2, h3, h4, .font-display {
 }
 
 /* Guest photo strip: slides right by one copy (half the row), then starts over unnoticed */
-.photo-drift { animation: photo-drift 153s linear infinite; }
+.photo-drift { animation: photo-drift 266s linear infinite; }
 @keyframes photo-drift {
   from { transform: translate3d(-50%, 0, 0); }
   to { transform: translate3d(0, 0, 0); }

@@ -248,6 +248,18 @@ export const menu: MenuCategory[] = [
     ],
   },
   {
+    // Not on the printed menu. Replace this item with the owner's facials and prices when they send them.
+    id: 'facial',
+    tab: 'Facial',
+    eyebrow: 'Facial',
+    title: 'Face',
+    accent: 'time',
+    intro: 'Call us and we’ll go through our facials and prices with you.',
+    photo: 'facial',
+    layout: 'list',
+    items: [{ name: 'Facial', price: 'Call for price' }],
+  },
+  {
     id: 'lashes',
     tab: 'Lashes',
     eyebrow: 'Eyelashes & eyebrows',

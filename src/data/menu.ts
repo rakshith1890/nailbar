@@ -248,16 +248,19 @@ export const menu: MenuCategory[] = [
     ],
   },
   {
-    // Not on the printed menu. Replace this item with the owner's facials and prices when they send them.
+    // Not on the printed menu. Prices are from the salon's register (NB-10); the owner wants only these two listed.
     id: 'facial',
     tab: 'Facial',
     eyebrow: 'Facial',
     title: 'Face',
     accent: 'time',
-    intro: 'Call us and we’ll go through our facials and prices with you.',
+    intro: 'Choose a 30-minute or 1-hour facial.',
     photo: 'facial',
     layout: 'list',
-    items: [{ name: 'Facial', price: 'Call for price' }],
+    items: [
+      { name: '30-minute facial', price: '$50' },
+      { name: '1-hour facial', price: '$90' },
+    ],
   },
   {
     id: 'lashes',

@@ -47,6 +47,7 @@ export const menu: MenuCategory[] = [
         time: '40 min',
         desc: 'Everything in the Bliss Pedicure, plus a special-scent exfoliating scrub, a mask wrapped in a hot towel, paraffin, hot stone massage, hot towel clean and regular polish.',
         choices: ['Pomegranate', 'Lemongrass & Ginger', 'Chanel No. 5', 'Gardenia'],
+        extras: ['Collagen socks +$10', 'Jelly +$10'],
       },
       {
         name: 'Bliss Pedicure',
@@ -125,7 +126,7 @@ export const menu: MenuCategory[] = [
       {
         name: 'Organic Manicure',
         price: '$45',
-        desc: 'A deluxe manicure with an organic, non-toxic scrub, mask and paraffin.',
+        desc: 'Everything in the Signature Aroma Manicure, with an all-organic, non-toxic scrub, mask and paraffin.',
         choices: ['Olive Sensation', 'Chocolate Love', 'Cucumber Fresh', 'Lemon Quench', 'Coco Colada'],
         extras: ['Collagen gloves +$5'],
       },

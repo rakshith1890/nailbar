@@ -17,7 +17,7 @@ export const styles: GalleryStyle[] = [
   { id: 'french', label: 'French', price: '$45+', menuLabel: 'French gel manicure' },
   { id: 'ombre', label: 'Ombre & marble', price: '$55+', menuLabel: 'Ombre or marble dip' },
   { id: 'art', label: 'Chrome & art', price: '$15+', menuLabel: 'Chrome · designs from $5+' },
-  { id: 'dip', label: 'Dip & glitter', price: '$40+', menuLabel: 'Dipping powder' },
+  { id: 'dip', label: 'Dip & glitter', price: '$41+', menuLabel: 'Dipping powder' },
   { id: 'pedicure', label: 'Pedicure', price: '$35+', menuLabel: 'Pedicures' },
   { id: 'lashes', label: 'Lashes', price: '$140+', menuLabel: 'Eyelash full set' },
   { id: 'salon', label: 'The vibe', price: 'drinks on us', menuLabel: 'Complimentary drinks' },

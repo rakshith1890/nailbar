@@ -50,6 +50,14 @@ export const salonItems: GalleryItem[] = ([
   { id: 'bliss-13', style: 'ombre', alt: 'Nude nails with soft white swirl marbling', shape: 'tall' },
   { id: 'bliss-14', style: 'art', alt: 'Bright mix-and-match nails with hearts and cow print', shape: 'tall' },
   { id: 'bliss-15', style: 'french', alt: 'Hot pink French tips with heart accents', shape: 'tall' },
+  { id: 'bliss-16', style: 'art', alt: 'Autumn stiletto nails with gold foil and leopard accents', shape: 'tall' },
+  { id: 'bliss-17', style: 'art', alt: 'Autumn nails in plum, orange and gold foil', shape: 'wide' },
+  { id: 'bliss-18', style: 'art', alt: 'Pink nails with cartoon shapes, stars and red tips', shape: 'wide' },
+  { id: 'bliss-19', style: 'art', alt: 'Orange Halloween nails with flames, bats and spiderwebs', shape: 'wide' },
+  { id: 'bliss-20', style: 'art', alt: 'Bright orange almond nails with black flame accents', shape: 'tall' },
+  { id: 'bliss-21', style: 'art', alt: 'Long black nails with flame accents and red gems', shape: 'tall' },
+  { id: 'bliss-22', style: 'french', alt: 'White French tips resting on cream flowers', shape: 'tall' },
+  { id: 'bliss-23', style: 'french', alt: 'Classic white French tips on almond nails', shape: 'tall' },
 ] satisfies Omit<GalleryItem, 'src'>[]).map((item) => ({ ...item, src: ownPhoto(item.id.slice(-2)) }))
 
 const inspirationItems: GalleryItem[] = [

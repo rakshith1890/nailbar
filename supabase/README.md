@@ -1,6 +1,6 @@
 # Supabase setup (Bliss Nail Bar)
 
-The website stores booking requests, contact messages and site settings in Supabase. These steps are
+The website stores booking requests, contact messages, customer accounts and site settings in Supabase. These steps are
 done once, in the Supabase dashboard.
 
 ## 1. Create the tables and security rules
@@ -9,12 +9,16 @@ done once, in the Supabase dashboard.
 2. Paste everything from [`schema.sql`](schema.sql) and click **Run**.
 3. You should see "Success. No rows returned".
 
-## 2. Turn off public sign-ups
+The file is safe to run again. Do that whenever it changes, before the website version that needs it goes live.
 
-Only salon staff should have accounts.
+## 2. Public sign-ups
 
 **Authentication → Sign In / Providers** (older dashboards: **Authentication → Providers / Settings**)
-→ switch **Allow new users to sign up** off.
+→ **Allow new users to sign up**:
+
+- **Off** while only staff have accounts.
+- **On** once customer accounts are switched on (section 5). A customer account never opens the staff
+  dashboard: that needs a row in the `staff` table, which nobody can add from the website.
 
 ## 3. Add each staff member
 
@@ -46,9 +50,38 @@ When the site is hosted (Netlify, Vercel…), add the same two values as environ
 
 Without these values the site still runs, saving to the browser only, which is fine for design work.
 
+## 5. Customer accounts
+
+Customers sign in with a one-time code sent by email. The sign-in button stays hidden until the last step,
+so do these in order:
+
+1. Run the latest [`schema.sql`](schema.sql) (section 1).
+2. **Email sending.** Supabase's built-in email is only for testing: it is heavily limited and may only
+   reach your own team. In Resend, verify a domain the salon owns (a `vercel.app` address can't be used)
+   and create an API key. Then in Supabase → **Authentication → Emails → SMTP Settings**, turn on custom
+   SMTP: host `smtp.resend.com`, port `465`, username `resend`, password = the Resend API key, sender =
+   an address on that domain. The key lives only there, never in this app or in a `VITE_` variable.
+3. **Email templates.** In **Authentication → Emails → Templates**, put the code in both **Confirm sign
+   up** (new customers) and **Magic link** (returning customers), for example:
+
+   ```html
+   <h2>Your Bliss Nail Bar code</h2>
+   <p>Enter this code on our website to sign in: <strong>{{ .Token }}</strong></p>
+   <p>If you didn't ask for it, you can ignore this email.</p>
+   ```
+
+   Leave out the link, so the code is the only way in.
+4. Keep **Confirm email** on (**Sign In / Providers → Email**). Past bookings are shown to whoever
+   confirms the address, so this must never be off.
+5. Turn **Allow new users to sign up** on.
+6. Set `VITE_CUSTOMER_ACCOUNTS=true` for the site and redeploy. Try it on the develop preview first.
+
+To hide sign-in again, remove that setting and redeploy. Booking without an account always works.
+
 ## What the rules allow
 
-| Who | Booking requests | Contact messages | Site settings |
-| --- | --- | --- | --- |
-| Website visitors | send only | send only | read |
-| Staff (signed in, in `staff`) | read, update, delete | read, delete | read, edit |
+| Who | Booking requests | Contact messages | Customer details | Site settings |
+| --- | --- | --- | --- | --- |
+| Website visitors | send only | send only | none | read |
+| Customers (signed in) | send, and see their own without staff notes | send only | own only | read |
+| Staff (signed in, in `staff`) | read, update, delete | read, delete | own only | read, edit |

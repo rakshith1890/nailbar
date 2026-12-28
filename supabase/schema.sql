@@ -79,9 +79,26 @@ create table if not exists public.customers (
   )
 );
 
--- Bookings sent while signed in belong to that account. Guests leave it empty.
+-- The account a new booking belongs to: the signed-in customer. Empty for guests, for staff (who book for
+-- other people), and for a device still signed in to an account that has been deleted.
+create or replace function public.booking_customer()
+returns uuid
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select u.id from auth.users u
+  where u.id = auth.uid() and not exists (select 1 from public.staff s where s.user_id = u.id);
+$$;
+
+revoke all on function public.booking_customer() from public;
+grant execute on function public.booking_customer() to anon, authenticated;
+
 alter table public.appointments
-  add column if not exists customer_id uuid default auth.uid() references auth.users (id) on delete set null;
+  add column if not exists customer_id uuid references auth.users (id) on delete set null;
+alter table public.appointments
+  alter column customer_id set default public.booking_customer();
 
 create index if not exists appointments_customer_idx on public.appointments (customer_id);
 create index if not exists appointments_email_idx on public.appointments (lower(email));

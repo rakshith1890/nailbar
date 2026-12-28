@@ -1,23 +1,40 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useAccount } from '../context/AccountContext'
-import { accountsEnabled, sendCode, verifyCode } from '../lib/account'
+import {
+  accountsEnabled,
+  googleEnabled,
+  googleFailed,
+  sendCode,
+  signInWithGoogle,
+  verifyCode,
+} from '../lib/account'
 import Container from '../components/ui/Container'
 import { Button } from '../components/ui/Button'
+import GoogleButton from '../components/ui/GoogleButton'
 import Icon from '../components/ui/Icon'
 import { inputClass } from '../components/ui/input'
+import Loading from '../components/ui/Loading'
 
 /** Supabase won't send another code to the same address sooner than this. */
 const RESEND_SECONDS = 60
 
 export default function SignIn() {
   const { status } = useAccount()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [code, setCode] = useState('')
   const [sentTo, setSentTo] = useState('')
   const [wait, setWait] = useState(0)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+  const [error, setError] = useState(() =>
+    googleFailed() ? 'Google sign-in was cancelled or didn’t go through. Try again, or use your email.' : '',
+  )
+
+  // take Google's error out of the address, so a refresh doesn't show it again
+  useEffect(() => {
+    if (googleFailed()) navigate('/sign-in', { replace: true })
+  }, [navigate])
 
   useEffect(() => {
     if (wait <= 0) return
@@ -27,6 +44,7 @@ export default function SignIn() {
 
   if (!accountsEnabled) return <Navigate to="/" replace />
   if (status === 'in') return <Navigate to="/account" replace />
+  if (status === 'checking') return <Loading />
 
   async function run(task: () => Promise<void>) {
     if (busy) return
@@ -74,7 +92,9 @@ export default function SignIn() {
                 take a minute, and may be in your spam folder.
               </>
             ) : (
-              'See your bookings and save your details. We’ll email you a one-time code, so there’s no password to remember.'
+              `See your bookings and save your details. ${
+                googleEnabled ? 'Use Google, or we’ll' : 'We’ll'
+              } email you a one-time code, so there’s no new password to remember.`
             )}
           </p>
 
@@ -82,6 +102,15 @@ export default function SignIn() {
             <p role="alert" className="mt-5 rounded-2xl bg-blush px-4 py-3 text-sm text-rose-deep">
               {error}
             </p>
+          )}
+
+          {googleEnabled && !sentTo && (
+            <div className="mt-6">
+              <GoogleButton disabled={busy} onClick={() => run(signInWithGoogle)} />
+              <p className="mt-5 flex items-center gap-3 text-sm text-ink-soft before:h-px before:flex-1 before:bg-ink/10 after:h-px after:flex-1 after:bg-ink/10">
+                or use your email
+              </p>
+            </div>
           )}
 
           {sentTo ? (

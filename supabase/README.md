@@ -78,6 +78,35 @@ so do these in order:
 
 To hide sign-in again, remove that setting and redeploy. Booking without an account always works.
 
+## 6. Sign in with Google
+
+Adds "Continue with Google" above the email code. Do section 5 first, then:
+
+1. In the [Google Cloud console](https://console.cloud.google.com), signed in with an account the salon
+   owns, create a project and open **Google Auth Platform**.
+   - **Branding:** name "Bliss Nail Bar", support email, home page and privacy policy links.
+   - **Audience:** External. Only the test users you list can sign in until the app is published.
+   - **Data access:** only `openid`, `userinfo.email` and `userinfo.profile`. Nothing else is needed, and
+     more would need a longer review by Google.
+2. **Clients → Create client → Web application.**
+   - **Authorized JavaScript origins:** the live site, the develop preview, and `http://localhost:5173`.
+   - **Authorized redirect URIs:** the callback address shown in Supabase → **Authentication → Sign In /
+     Providers → Google** (`https://<your-project>.supabase.co/auth/v1/callback`).
+3. On that Supabase page, turn Google on and paste in the client ID and secret. The secret lives only
+   there, never in this app or in a `VITE_` variable.
+4. **Authentication → URL Configuration:** set **Site URL** to the live site, and add these exact
+   addresses to **Redirect URLs** (no wildcards, so nobody can be sent anywhere else):
+   `https://<live site>/sign-in`, `https://<develop preview>/sign-in` and `http://localhost:5173/sign-in`.
+5. Set `VITE_GOOGLE_SIGN_IN=true` as well as `VITE_CUSTOMER_ACCOUNTS=true`, and redeploy. Try it on the
+   develop preview first, including one person using an email code and then Google with the same address:
+   Supabase should open the same account both times.
+
+Until Google has verified the brand, its screen shows the `supabase.co` address instead of the salon's
+name. Verification can take a few business days, so start it early.
+
+Google sign-in never makes anyone staff. A staff member whose Google account uses their staff email does
+open their own staff account with it, so staff should keep their Google accounts well protected.
+
 ## What the rules allow
 
 | Who | Booking requests | Contact messages | Customer details | Site settings |

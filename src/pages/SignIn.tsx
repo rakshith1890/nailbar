@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAccount } from '../context/AccountContext'
 import {
@@ -11,6 +11,7 @@ import {
   sendResetCode,
   setPassword as savePassword,
   signInWithGoogle,
+  signOutCustomer,
   verifyCode,
 } from '../lib/account'
 import Container from '../components/ui/Container'
@@ -54,6 +55,8 @@ export default function SignIn({ joining = false }: { joining?: boolean }) {
   const [busy, setBusy] = useState(false)
   // a right code signs in at once; stay here until the password is saved too
   const [saving, setSaving] = useState(false)
+  // signed in by a code, but the password isn't saved yet
+  const unsaved = useRef(false)
   const [error, setError] = useState(() =>
     googleFailed() ? 'Google sign-in was cancelled or didn’t go through. Try again, or use your email.' : '',
   )
@@ -68,6 +71,14 @@ export default function SignIn({ joining = false }: { joining?: boolean }) {
     const t = setTimeout(() => setWait(wait - 1), 1000)
     return () => clearTimeout(t)
   }, [wait])
+
+  // leaving without saving a password signs out again, so nobody stays in thinking it was changed
+  useEffect(
+    () => () => {
+      if (unsaved.current) void signOutCustomer()
+    },
+    [],
+  )
 
   if (!accountsEnabled) return <Navigate to="/" replace />
   if (status === 'in' && !saving) return <Navigate to="/account" replace />
@@ -106,8 +117,14 @@ export default function SignIn({ joining = false }: { joining?: boolean }) {
       throw e
     }
     // also when joining: someone else may have started an account with this address and their own password
+    unsaved.current = true
     setStep('password')
+    await finishPassword()
+  }
+
+  async function finishPassword() {
     await savePassword(password)
+    unsaved.current = false
     setSaving(false)
   }
 
@@ -127,10 +144,7 @@ export default function SignIn({ joining = false }: { joining?: boolean }) {
     },
     confirm: () => finish('signup'),
     reset: () => finish('recovery'),
-    password: async () => {
-      await savePassword(password)
-      setSaving(false)
-    },
+    password: finishPassword,
   }
 
   const resend = () =>
@@ -160,10 +174,16 @@ export default function SignIn({ joining = false }: { joining?: boolean }) {
             {step === 'join' && 'See your bookings, save your details and book faster.'}
             {step === 'login' && 'See your bookings and your saved details.'}
             {step === 'forgot' && 'Tell us your email and we’ll send a code to choose a new password.'}
-            {step === 'confirm' && (
+            {step === 'confirm' && joining && (
               <>
                 We sent a code to {sentTo}. It can take a minute, and may be in your spam folder. If you already
                 have an account you won’t get a code: log in instead.
+              </>
+            )}
+            {step === 'confirm' && !joining && (
+              <>
+                Your email still needs confirming. Enter the code we sent to {sentTo}. It can take a minute, and
+                may be in your spam folder.
               </>
             )}
             {step === 'reset' && (
@@ -172,7 +192,8 @@ export default function SignIn({ joining = false }: { joining?: boolean }) {
                 folder.
               </>
             )}
-            {step === 'password' && 'Your email is confirmed. Save a password to finish.'}
+            {step === 'password' &&
+              'Your code was right, but your password isn’t saved yet. If you leave now, you’ll need a new code.'}
           </p>
 
           {error && (
@@ -258,10 +279,10 @@ export default function SignIn({ joining = false }: { joining?: boolean }) {
             </div>
           )}
 
-          {step !== 'password' && (
+          {step !== 'password' && (step !== 'confirm' || joining) && (
             <p className="mt-4 text-center text-sm text-ink-soft">
               {step === 'login' ? 'New here? ' : 'Already have an account? '}
-              {step === 'forgot' || step === 'reset' || (step === 'confirm' && !joining) ? (
+              {step === 'forgot' || step === 'reset' ? (
                 <button type="button" disabled={busy} onClick={() => go('login')} className={linkClass}>
                   Log in
                 </button>

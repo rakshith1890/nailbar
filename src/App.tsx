@@ -27,7 +27,8 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
         <Route path="book" element={<BookAppointment />} />
-        <Route path="sign-in" element={<SignIn />} />
+        <Route path="join" element={<SignIn key="join" joining />} />
+        <Route path="sign-in" element={<SignIn key="sign-in" />} />
         <Route path="account" element={<Account />} />
       </Route>
 

@@ -52,8 +52,9 @@ Without these values the site still runs, saving to the browser only, which is f
 
 ## 5. Customer accounts
 
-Customers sign in with a one-time code sent by email. The sign-in button stays hidden until the last step,
-so do these in order:
+Customers join with their email and a password (or Google, section 6). A code sent by email confirms the
+address when they join, and lets them choose a new password if they forget it. "Join us" stays hidden until
+the last step, so do these in order:
 
 1. Run the latest [`schema.sql`](schema.sql) (section 1).
 2. **Email sending.** Supabase's built-in email is only for testing: it is heavily limited and may only
@@ -62,25 +63,28 @@ so do these in order:
    SMTP: host `smtp.resend.com`, port `465`, username `resend`, password = the Resend API key, sender =
    an address on that domain. The key lives only there, never in this app or in a `VITE_` variable.
 3. **Email templates.** In **Authentication → Emails → Templates**, put the code in both **Confirm sign
-   up** (new customers) and **Magic link** (returning customers), for example:
+   up** (joining) and **Reset password** (forgotten passwords), for example:
 
    ```html
    <h2>Your Bliss Nail Bar code</h2>
-   <p>Enter this code on our website to sign in: <strong>{{ .Token }}</strong></p>
+   <p>Enter this code on our website: <strong>{{ .Token }}</strong></p>
    <p>If you didn't ask for it, you can ignore this email.</p>
    ```
 
    Leave out the link, so the code is the only way in.
 4. Keep **Confirm email** on (**Sign In / Providers → Email**). Past bookings are shown to whoever
    confirms the address, so this must never be off.
-5. Turn **Allow new users to sign up** on.
-6. Set `VITE_CUSTOMER_ACCOUNTS=true` for the site and redeploy. Try it on the develop preview first.
+5. **Passwords** (**Sign In / Providers → Email**): set the minimum length to 8, the same as the website
+   (`MIN_PASSWORD` in `src/lib/account.ts`). Leave **Require current password when changing password** off,
+   or people who forgot theirs may not be able to choose a new one.
+6. Turn **Allow new users to sign up** on.
+7. Set `VITE_CUSTOMER_ACCOUNTS=true` for the site and redeploy. Try it on the develop preview first.
 
 To hide sign-in again, remove that setting and redeploy. Booking without an account always works.
 
 ## 6. Sign in with Google
 
-Adds "Continue with Google" above the email code. Do section 5 first, then:
+Adds "Continue with Google" above the email and password. Do section 5 first, then:
 
 1. In the [Google Cloud console](https://console.cloud.google.com), signed in with an account the salon
    owns, create a project and open **Google Auth Platform**.
@@ -98,7 +102,7 @@ Adds "Continue with Google" above the email code. Do section 5 first, then:
    addresses to **Redirect URLs** (no wildcards, so nobody can be sent anywhere else):
    `https://<live site>/sign-in`, `https://<develop preview>/sign-in` and `http://localhost:5173/sign-in`.
 5. Set `VITE_GOOGLE_SIGN_IN=true` as well as `VITE_CUSTOMER_ACCOUNTS=true`, and redeploy. Try it on the
-   develop preview first, including one person using an email code and then Google with the same address:
+   develop preview first, including one person using a password and then Google with the same address:
    Supabase should open the same account both times.
 
 Until Google has verified the brand, its screen shows the `supabase.co` address instead of the salon's

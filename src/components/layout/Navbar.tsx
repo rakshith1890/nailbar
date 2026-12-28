@@ -21,7 +21,7 @@ export default function Navbar() {
   const signedIn = useAccount().status === 'in'
   const account = signedIn
     ? { to: '/account', label: 'My account' }
-    : { to: '/sign-in', label: 'Sign in' }
+    : { to: '/join', label: 'Join us' }
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -75,9 +75,12 @@ export default function Navbar() {
                 aria-label={account.label}
                 title={account.label}
                 onClick={() => setOpen(false)}
-                className="glass relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink"
+                className={`glass relative flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full text-sm font-medium text-ink ${
+                  signedIn ? '' : 'lg:px-4'
+                }`}
               >
                 <Icon name="user" className="h-5 w-5" />
+                {!signedIn && <span className="hidden lg:inline">{account.label}</span>}
                 {signedIn && (
                   <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-rose-deep ring-2 ring-white" />
                 )}

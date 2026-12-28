@@ -7,7 +7,7 @@ interface Account {
   status: 'checking' | 'in' | 'out'
   userId: string
   email: string
-  /** The name on their Google account, to save typing. Empty with an email code. */
+  /** The name on their Google account, to save typing. Empty with a password. */
   suggestedName: string
   /** undefined while loading, null when signed in without details yet. */
   customer: Customer | null | undefined

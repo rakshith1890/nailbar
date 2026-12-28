@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
+import { useAccount } from '../../context/AccountContext'
 import { useBranding } from '../../context/BrandingContext'
 import { telHref } from '../../data/business'
+import { accountsEnabled } from '../../lib/account'
 import Container from '../ui/Container'
 import { ButtonA, ButtonLink } from '../ui/Button'
 import Icon from '../ui/Icon'
@@ -16,6 +18,10 @@ const navItems = [
 
 export default function Navbar() {
   const { branding } = useBranding()
+  const signedIn = useAccount().status === 'in'
+  const account = signedIn
+    ? { to: '/account', label: 'My account' }
+    : { to: '/sign-in', label: 'Sign in' }
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -63,6 +69,20 @@ export default function Navbar() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {accountsEnabled && (
+              <Link
+                to={account.to}
+                aria-label={account.label}
+                title={account.label}
+                onClick={() => setOpen(false)}
+                className="glass relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ink"
+              >
+                <Icon name="user" className="h-5 w-5" />
+                {signedIn && (
+                  <span className="absolute right-0.5 top-0.5 h-2.5 w-2.5 rounded-full bg-rose-deep ring-2 ring-white" />
+                )}
+              </Link>
+            )}
             <span className="hidden md:block">
               <ButtonA href={telHref(branding.phone)} className="px-5">
                 <Icon name="phone" className="h-4 w-4" />
@@ -100,7 +120,7 @@ export default function Navbar() {
           <div className="blob left-[-20%] top-10 h-64 w-64 bg-ballet" />
           <div className="blob bottom-20 right-[-15%] h-56 w-56 bg-lilac" />
           <Container className="relative flex flex-col gap-1 py-8">
-            {[{ to: '/', label: 'Home' }, ...navItems].map((item, i) => (
+            {[{ to: '/', label: 'Home' }, ...navItems, ...(accountsEnabled ? [account] : [])].map((item, i) => (
               <NavLink
                 key={item.to}
                 to={item.to}

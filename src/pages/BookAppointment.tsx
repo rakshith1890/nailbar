@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useAccount } from '../context/AccountContext'
 import { useBranding } from '../context/BrandingContext'
 import { telHref } from '../data/business'
 import {
@@ -20,11 +21,9 @@ import AnimatedHeadline from '../components/motion/AnimatedHeadline'
 import Container from '../components/ui/Container'
 import { Button, ButtonA, ButtonLink } from '../components/ui/Button'
 import Icon from '../components/ui/Icon'
+import { inputClass } from '../components/ui/input'
 
 const steps = ['Services', 'Day & time', 'Your details']
-
-const inputClass =
-  'min-h-12 w-full rounded-2xl border border-ink/10 bg-white/80 px-4 py-3 text-base text-ink shadow-[inset_0_1px_2px_rgba(59,47,63,0.08)] outline-none transition-[box-shadow,border-color] placeholder:text-ink-soft/60 focus:border-rose-glaze focus:ring-4 focus:ring-ballet/50'
 
 function Stepper({ step, onJump }: { step: number; onJump: (i: number) => void }) {
   return (
@@ -452,6 +451,7 @@ function Summary({
 
 export default function BookAppointment() {
   const { branding } = useBranding()
+  const { email: accountEmail, customer } = useAccount()
   const [step, setStep] = useState(0)
   const [picked, setPicked] = useState<string[]>([])
   const [date, setDate] = useState('')
@@ -470,6 +470,16 @@ export default function BookAppointment() {
   const [sendError, setSendError] = useState('')
   const top = useRef<HTMLDivElement>(null)
   const first = useRef(true)
+
+  // signed-in customers don't retype their details; anything already typed is kept
+  useEffect(() => {
+    setDetails((d) => ({
+      ...d,
+      name: d.name || customer?.name || '',
+      phone: d.phone || customer?.phone || '',
+      email: d.email || accountEmail,
+    }))
+  }, [customer, accountEmail])
 
   const pickedServices = picked.map((k) => bookableByKey[k]).filter(Boolean)
   const toggle = (key: string) =>

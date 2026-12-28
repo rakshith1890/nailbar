@@ -16,6 +16,7 @@ import { dayLabel } from '../lib/booking'
 import Container from '../components/ui/Container'
 import { Button, ButtonLink } from '../components/ui/Button'
 import Icon from '../components/ui/Icon'
+import Loading from '../components/ui/Loading'
 import { inputClass } from '../components/ui/input'
 
 const card = 'glass rounded-[2rem] p-6 sm:p-8'
@@ -34,17 +35,9 @@ const statusLabel: Record<Booking['status'], string> = {
   cancelled: 'Cancelled',
 }
 
-function Loading() {
-  return (
-    <p role="status" className="py-24 text-center font-script text-4xl text-rose-deep">
-      just a sec…
-    </p>
-  )
-}
-
 function DetailsCard({ saved }: { saved: Customer | null }) {
-  const { userId, email, reload } = useAccount()
-  const [form, setForm] = useState(saved ?? blank)
+  const { userId, email, suggestedName, reload } = useAccount()
+  const [form, setForm] = useState(saved ?? { ...blank, name: suggestedName.slice(0, 120) })
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string }>()
 

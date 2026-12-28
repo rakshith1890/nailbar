@@ -1,4 +1,4 @@
-// Customer accounts: sign in with a one-time email code, own details and own bookings.
+// Customer accounts: sign in with a one-time email code or Google, own details and own bookings.
 // The database rules are in supabase/schema.sql; what to switch on first is in supabase/README.md.
 import { supabase } from './supabase'
 import type { AppointmentStatus } from './types'
@@ -6,6 +6,9 @@ import type { AppointmentStatus } from './types'
 /** Sign-in stays hidden until the Supabase setup is done and this is set to "true". */
 export const accountsEnabled =
   supabase !== null && import.meta.env.VITE_CUSTOMER_ACCOUNTS === 'true'
+
+/** The Google button has its own switch, because it needs its own setup. */
+export const googleEnabled = accountsEnabled && import.meta.env.VITE_GOOGLE_SIGN_IN === 'true'
 
 export interface Customer {
   name: string
@@ -53,6 +56,25 @@ export async function verifyCode(email: string, token: string) {
         ? 'That code is wrong or has expired. Check it, or send a new one.'
         : 'We couldn’t check the code just now. Please try again.',
   )
+}
+
+/** Leaves the site for Google, which sends the customer back to /sign-in, signed in or with an error. */
+export async function signInWithGoogle() {
+  const { error } = await client().auth.signInWithOAuth({
+    provider: 'google',
+    options: {
+      redirectTo: `${window.location.origin}/sign-in`,
+      // always let people pick the account, in case the device is shared
+      queryParams: { prompt: 'select_account' },
+    },
+  })
+  if (error) throw new Error('We couldn’t open Google just now. Please try again, or use your email.')
+}
+
+/** True when we have just come back from Google without being signed in. */
+export function googleFailed() {
+  const { search, hash } = window.location
+  return new URLSearchParams(search).has('error') || new URLSearchParams(hash.slice(1)).has('error')
 }
 
 /** The signed-in customer's details, or null when they haven't filled them in yet. */

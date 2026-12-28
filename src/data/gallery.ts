@@ -48,7 +48,6 @@ const namedItems: GalleryItem[] = ([
   { id: 'french-tips-2', style: 'french', alt: 'Classic white French tips on almond nails', shape: 'square' },
   { id: 'christmas-holly-1', style: 'art', alt: 'Red Christmas nails with snowflakes, holly and a gift bow', shape: 'tall' },
   { id: 'french-bows-1', style: 'french', alt: 'White and pink glitter French tips with 3D white bows', shape: 'tall' },
-  { id: 'green-shimmer-1', style: 'art', alt: 'Deep green shimmer nails on both hands', shape: 'wide' },
   { id: 'candy-stripes-1', style: 'art', alt: 'Red and pink nails with candy cane stripes', shape: 'tall' },
   { id: 'pink-gold-swirls-1', style: 'art', alt: 'Pink almond nails with hand-painted gold swirls', shape: 'wide' },
   { id: 'snowflake-dots-1', style: 'art', alt: 'White nails with pink polka dots and a snowflake accent', shape: 'tall' },

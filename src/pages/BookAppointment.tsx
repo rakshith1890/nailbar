@@ -471,13 +471,14 @@ export default function BookAppointment() {
   const top = useRef<HTMLDivElement>(null)
   const first = useRef(true)
 
-  // signed-in customers don't retype their details; anything already typed is kept
+  // Customers with saved details don't retype them; anything already typed is kept. Without saved details
+  // the email stays empty too, so staff booking for someone don't send their own.
   useEffect(() => {
     setDetails((d) => ({
       ...d,
       name: d.name || customer?.name || '',
       phone: d.phone || customer?.phone || '',
-      email: d.email || accountEmail,
+      email: d.email || (customer ? accountEmail : ''),
     }))
   }, [customer, accountEmail])
 

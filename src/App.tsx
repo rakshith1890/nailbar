@@ -6,6 +6,8 @@ import Gallery from './pages/Gallery'
 import About from './pages/About'
 import Contact from './pages/Contact'
 import BookAppointment from './pages/BookAppointment'
+import SignIn from './pages/SignIn'
+import Account from './pages/Account'
 import AdminLogin from './admin/AdminLogin'
 import AdminLayout from './admin/AdminLayout'
 import RequireAuth from './admin/RequireAuth'
@@ -25,6 +27,9 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
         <Route path="book" element={<BookAppointment />} />
+        <Route path="join" element={<SignIn key="join" joining />} />
+        <Route path="sign-in" element={<SignIn key="sign-in" />} />
+        <Route path="account" element={<Account />} />
       </Route>
 
       <Route path="admin/login" element={<AdminLogin />} />

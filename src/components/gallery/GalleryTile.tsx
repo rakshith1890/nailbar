@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { gallerySrc, styleById, type GalleryItem } from '../../data/gallery'
+import { styleById, type GalleryItem } from '../../data/gallery'
 import { useImageFx } from '../../lib/imageFx'
 import Icon from '../ui/Icon'
 
@@ -35,7 +35,7 @@ export default function GalleryTile({
       >
         <div ref={frame} className={`photo-fx sheen relative ${shapeClass[item.shape]} ${loaded ? '' : 'animate-pulse'} bg-gradient-to-br from-blush to-lilac`}>
           <img
-            src={gallerySrc(item, 0.6)}
+            src={item.src}
             alt={item.alt}
             loading={index < 6 ? 'eager' : 'lazy'}
             decoding="async"

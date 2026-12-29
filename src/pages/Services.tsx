@@ -52,8 +52,8 @@ export default function Services() {
             className="mx-auto mt-5 max-w-3xl font-display text-[2.9rem] font-light leading-[1] tracking-tight text-ink sm:text-7xl"
           />
           <p className="word-rise mx-auto mt-6 max-w-lg text-lg leading-relaxed text-ink-soft" style={{ ['--i' as string]: 7 }}>
-            Pedicures, manicures, enhancements, dip, waxing, lashes and a kids menu. Not sure what to
-            book? Call us and we&rsquo;ll help you choose.
+            Pedicures, manicures, enhancements, dip, waxing, facials, lashes and a kids menu. Not sure
+            what to book? Call us and we&rsquo;ll help you choose.
           </p>
           <div className="word-rise mt-8 flex justify-center" style={{ ['--i' as string]: 8 }}>
             <ButtonA href={telHref(branding.phone)} className="px-7 text-base">
